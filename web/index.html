@@ -53,6 +53,7 @@ a{color:inherit}
  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/></svg>Home</a>
  <a href="#scan" data-tab="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Scan</a>
  <a href="#wallets" data-tab="wallets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Wallets</a>
+ <a href="#bot" data-tab="bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5M9 13v1.5M15 13v1.5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/></svg>Bot</a>
  <a href="#research" data-tab="research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Research</a>
 </div></nav>
 
@@ -249,7 +250,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tag.link{cursor:pointer}
 @media(min-width:760px){.kpis{grid-template-columns:repeat(5,1fr)}.kpis .kpi:last-child{grid-column:auto}.corebody{grid-template-columns:1fr 1fr}.ccgrid2{grid-template-columns:1fr 1fr}}
 @media(min-width:1020px){.ccgrid{grid-template-columns:1.25fr 1.4fr .9fr}.wrap.cc{max-width:1280px}}
-@media(max-width:400px){.nav a svg{display:none}.nav a{font-size:13px;padding:10px 4px}}
+@media(max-width:400px){.nav a svg{display:none}.nav a{font-size:12.5px;padding:10px 2px}.nav .wrap{gap:2px;padding-inline:8px}}
+.bt-sub{color:var(--mut);font-size:13px;line-height:1.45;margin:6px 0 12px}.bt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bt-head h2{margin:0;font:800 22px Sora,sans-serif}
+.bt{padding-block:16px 28px}.bt .kpi span{font-size:11px}.bt .kpi b{font-size:17px}.bt .kpi{padding:10px}
+.bt-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.bt-grid>.gl{min-width:0}
+.bt-pos{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border:0;border-bottom:1px solid var(--glb);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.bt-pos:last-child{border-bottom:0}
+.bt-pos b{font:700 14px Inter,sans-serif;display:block}.bt-pos small{color:var(--dim);font-size:11.5px}.bt-pos .r{text-align:right;flex:none}
+.bt-tr .thead,.bt-tr .trow{grid-template-columns:minmax(0,1.5fr) 1fr .9fr}.bt-tr .trow>span:first-child{text-align:left}.bt-tr .thead span:nth-child(2),.bt-tr .trow>span:nth-child(2){text-align:center}
+.bt-rules{margin:0;padding:0;list-style:none;display:grid;gap:8px}.bt-rules li{font-size:13px;line-height:1.4;color:var(--mut);padding-left:16px;position:relative}.bt-rules li:before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#8fb0ff}.bt-rules b{color:var(--ink);font-weight:600}
+@media(min-width:900px){.bt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bt-grid .bt-wide{grid-column:1/-1}}
+
 .rtime{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .rtl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font:600 12.5px Inter,sans-serif;color:var(--dim)}
 .rtl span.on{color:var(--ink)}.rtl small{display:block;font-weight:500;color:var(--dim);font-size:11px}
@@ -349,6 +359,14 @@ footer{color:var(--dim);font-size:13px;padding-block:24px 40px;border-top:1px so
 </div>
 <div data-view="research"><section class="wrap rs" id="rs"><h3>Is it accurate?</h3><div id="rsx"><p class="oppnote">Loading…</p></div></section>
 
+</div>
+<div data-view="bot">
+<section class="wrap bt">
+ <div class="bt-head"><h2>Paper Bot</h2><span class="vpill v-g">PAPER</span><span class="vpill v-g" id="btstate">…</span></div>
+ <p class="bt-sub">Trades by itself with fake money using the Rug check + Buying check. Real-money trading is off.</p>
+ <p class="oppnote" id="btwhy" hidden></p>
+ <div id="btbody"><p class="oppnote">Loading…</p></div>
+</section>
 </div>
 <div data-view="wallets">
 <section class="wrap wv">
@@ -765,15 +783,47 @@ async function loadHome(){
 }
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
 
+
+// ---------- Bot tab ----------
+const BOT='https://px1-bot.micahsashington1.workers.dev';let BTIMER=null;
+const BRS={take_profit:['Won','g'],stop_loss:['Stopped out','r'],timeout:['Timed out','y'],vanished:['Vanished','r'],failed_buy:['Buy failed','u']};
+const PAUSEW={daily_loss_stop:'Hit the daily loss limit, back tomorrow.',max_entries:'Hit the daily trade limit, back tomorrow.'};
+async function loadBot(){
+  let st,tr;
+  try{[st,tr]=await Promise.all([j(BOT+'/status'),j(BOT+'/trades?limit=50').catch(()=>({trades:[]}))])}catch{st=null}
+  const body=$('btbody'),pl=$('btstate'),why=$('btwhy');
+  if(!st||st.note||st.equity==null){pl.className='vpill v-u';pl.textContent='STARTING';why.hidden=true;
+    body.innerHTML='<div class="gl"><p class="oppnote" style="margin:0"><b>Bot is starting up.</b> It needs a minute or two to wake up. This page checks again by itself.</p></div>';return}
+  const L=st.limits||{},C=st.costs||{},T=st.totals||{},D=st.today||{},open=st.open||[],trades=(tr&&tr.trades)||[];
+  pl.className='vpill v-'+(st.paused?'y':'g');pl.textContent=st.paused?'PAUSED':'RUNNING';
+  if(st.paused){why.hidden=false;const r=st.pause_reason;why.textContent='Paused: '+(r?(PAUSEW[r]||String(r).replace(/_/g,' ')+'.'):'no reason given.')}else why.hidden=true;
+  const start=st.bankroll_start||200,eq=st.equity-start,wr=T.trades?Math.round(100*(T.wins||0)/T.trades)+'%':'–';
+  const kpi=(l,v,c='')=>`<div class="kpi"><div style="min-width:0"><span>${l}</span><b class="${c}">${v}</b></div></div>`;
+  const pc=x=>x==null?'–':(x>0?'+':'')+x.toFixed(0)+'%';
+  const rows=open.length?open.map(p=>`<button class="bt-pos" data-mint="${esc(p.mint)}"><span style="min-width:0"><b>$${esc(p.sym||p.mint.slice(0,4))}</b><small>${ago(p.entry_ms)} old · $${(+p.cost_usd).toFixed(0)} in</small></span><span class="r"><b class="${sgn(p.pnl_usd)}">${pc(p.pnl_pct)}</b><small class="${sgn(p.pnl_usd)}">${usd(p.pnl_usd||0)}</small></span></button>`).join(''):'<p class="oppnote" style="margin:0">Nothing open right now. It waits for a coin that passes both checks.</p>';
+  const trs=trades.length?`<div class="tlist bt-tr" style="margin:0"><div class="thead"><span>Coin</span><span>Result</span><span>P/L</span></div>${trades.map(t=>{const r=BRS[t.reason]||[t.reason||'–','u'];return `<div class="trow"><span class="tcoin">$${esc(t.sym||String(t.mint).slice(0,4))}<small>${ago(t.exit_ms||t.entry_ms)}</small></span><span>${pill0(r)}</span><span class="${sgn(t.pnl_usd)}">${usd(t.pnl_usd||0)}</span></div>`}).join('')}</div>`:'<p class="oppnote" style="margin:0">No trades yet.</p>';
+  const rule=(h)=>`<li>${h}</li>`,pcn=x=>Math.round(x*100*100)/100+'%';
+  const rules=[`<b>$${L.size_usd}</b> per trade`,`Max <b>${L.max_open}</b> open at once`,`Stops for the day after <b>-$${Math.abs(L.daily_loss_stop_usd)}</b>`,L.max_entries_per_day?`Max <b>${L.max_entries_per_day}</b> buys a day`:null,`Sells at <b>${L.tp_mult}x</b> or <b>${L.sl_mult}x</b> or after <b>${L.timeout_min} min</b>`,
+   `Costs: <b>${pcn(C.buy_slip)}</b> buy slippage, <b>${pcn(C.sell_slip)}</b> sell, <b>${pcn(C.fee_each_side)}</b> fees each way, <b>$${(+C.priority_usd_each_side).toFixed(2)}</b> priority fee each way, <b>${pcn(C.fail_prob)}</b> of buys fail`].filter(Boolean);
+  body.innerHTML=`<div class="kpis">${kpi('Equity',`$${st.equity.toFixed(2)}`,sgn(eq))}${kpi('Today P/L',usd(D.pnl_usd||0),sgn(D.pnl_usd))}${kpi('Total trades',T.trades||0)}${kpi('Win rate',wr)}${kpi('Open',`${open.length} / ${L.max_open}`)}</div>
+  <div class="bt-grid"><div class="gl"><div class="glh"><b>Open positions</b><span class="tag">TAP TO SCAN</span></div>${rows}</div>
+  <div class="gl"><div class="glh"><b>Rules it follows</b></div><ul class="bt-rules">${rules.map(rule).join('')}</ul></div>
+  <div class="gl bt-wide"><div class="glh"><b>Recent trades</b></div>${trs}</div></div>
+  <p class="ccfoot">Fake money only. Results only count once the Dec 24/31 grading says the signals work.${st.last_tick_ms?' Last check '+ago(st.last_tick_ms)+' ago.':''}</p>`;
+  body.querySelectorAll('[data-mint]').forEach(b=>b.onclick=()=>{go('scan');$('q').value=b.dataset.mint;$('f').requestSubmit()});
+}
+const pill0=r=>`<span class="vpill v-${r[1]}">${r[0]}</span>`;
+
 // ---------- Tabs ----------
 function go(v){
-  if(!['home','scan','wallets','research'].includes(v))v='home';
+  if(!['home','scan','wallets','bot','research'].includes(v))v='home';
   document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('show',x.dataset.view===v));
   document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x.dataset.tab===v);x.setAttribute('aria-current',x.dataset.tab===v?'page':'false')});
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
   clearInterval(WTIMER);
   if(v==='wallets'){loadWallets();WTIMER=setInterval(loadWallets,60000)}
   if(v==='research')researchStatus();
+  clearInterval(BTIMER);if(v==='bot'){loadBot();BTIMER=setInterval(loadBot,30000)}
   clearInterval(HTIMER);if(v==='home'){loadHome();HTIMER=setInterval(loadHome,60000)}
   window.scrollTo({top:0});
 }
