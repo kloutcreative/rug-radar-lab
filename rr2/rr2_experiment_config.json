@@ -1,0 +1,109 @@
+{
+  "experiment_id": "RR2-CF",
+  "registered_utc": "2026-12-16T23:25:35Z",
+  "status": "FROZEN at registration. Any change = new experiment id (RR3-CF...).",
+  "paper_only": true,
+  "universe": "Exactly the RR1-CF sampled universe: tokens RR1-CF records in `seen`, decided by RR1-CF at its decision snapshot (D, about +120 s after first sight). RR2 never changes RR1.",
+  "pre_decision_snapshot": {
+    "name": "S_a",
+    "taken_by": "rr2-collector worker, first cron tick after RR1 first sight",
+    "source": "DexScreener /tokens/v1 pair (same pair selection rule as RR1)",
+    "freshness_rule_s": {"min_gap_to_D": 30, "max_gap_to_D": 180}
+  },
+  "avoid_filter": {"rule": "rr-2.0 verdict at D in {CAREFUL, NO RED FLAGS} (identical to RR1 arm A1_not_sketchy)", "score_version": "rr-2.0"},
+  "signals": {
+    "EFF": {
+      "name": "Curve progress per trade",
+      "formula": "(mcap_D - mcap_a) / (dB + dS), where dB = buys_h1_D - buys_h1_a, dS = sells_h1_D - sells_h1_a",
+      "units": "USD of market cap per transaction",
+      "min_data": {"dB_plus_dS": 5, "mcap_a": "present", "mcap_D": "present"},
+      "levels": {"strong": ">= 75", "moderate": ">= 30", "weak": "< 30 (incl. negative)"},
+      "evidence": "EVIDENCE-BACKED for graduation, not for profit: arXiv 2602.14860 (655,770 tokens, Sept 2025) finds the number of swaps needed to reach a curve level is the single most informative predictor of graduation (fewer = better). Median graduate reaches graduation in about 457 swaps (~$140 mcap per swap on average).",
+      "threshold_rationale": "Research assumption: moderate is about 20% and strong about 50% of the median graduate's average progress per swap. Not fitted to our data."
+    },
+    "PRES": {
+      "name": "Net buy pressure (interval)",
+      "formula": "dB / (dB + dS) over the S_a -> D interval",
+      "units": "share of transactions that are buys",
+      "min_data": {"dB_plus_dS": 8},
+      "levels": {"strong": "0.65 <= P <= 0.92", "moderate": "0.55 <= P < 0.65", "weak": "P < 0.55 or P > 0.92"},
+      "evidence": "MECHANICALLY SOUND BUT UNTESTED. Anecdotal claims (graduates show >5:1 buy/sell in minute 1, madeonsol.com) are vendor blog posts. P > 0.92 is treated as weak because fully one-sided flow is typical of bot bursts and honeypots.",
+      "threshold_rationale": "Research assumption: a clear buy majority without the one-sided pattern."
+    },
+    "BREADTH": {
+      "name": "Holder breadth per buy",
+      "formula": "totalHolders_D / buys_h1_D",
+      "units": "holders per buy transaction",
+      "min_data": {"buys_h1_D": 10, "totalHolders_D": "present (RugCheck)"},
+      "levels": {"strong": ">= 0.60", "moderate": ">= 0.35", "weak": "< 0.35"},
+      "evidence": "MECHANICALLY SOUND BUT UNTESTED, as a labeled PROXY for non-bot participation. arXiv 2602.14860 reports higher graduation when non-bot trade share is >= 30%. We cannot measure bot share for free (it needs transaction-level data), so many distinct holders per buy is used as a proxy. Sybil wallets can fake it.",
+      "threshold_rationale": "Research assumption: organic buyers mostly buy once or twice, while bot churn makes many buys from few wallets."
+    }
+  },
+  "excluded_signals": {
+    "BUY_ACCELERATION": "Excluded. DEXTools (Jun 2026, 215 pools) found that bot-like bursts (>= 20 trades in 15 min) hit 1 in 4 new tokens and almost never graduate, so raw trade-velocity is likely a bot artifact. The existing MOMENTUM_ONLY benchmark already covers trade-count momentum.",
+    "UNIQUE_BUYERS_AND_FUNDING": "Not feasible free: needs per-transaction wallet data (Helius, with an API key added by Micah). Candidate for RR3.",
+    "MARKET_CONTEXT": "Logged as a covariate (UTC hour, weekday). Not a rule."
+  },
+  "opportunity_score": {
+    "per_signal_points": {"strong": 1.0, "moderate": 0.5, "weak": 0.0},
+    "score": "100 * mean(points over EFF, PRES, BREADTH), equal weights",
+    "missing": "If any signal is missing, opportunity = UNVERIFIED (the partial score is shown but can never pass)",
+    "pass": "score >= 66.6 and no signal missing"
+  },
+  "combined_verdict": {
+    "AVOID": "avoid filter fails (verdict SKETCHY)",
+    "UNVERIFIED": "rr-2.0 verdict UNVERIFIED, S_a missing or stale, or any signal missing",
+    "CANDIDATE": "avoid passes AND opportunity passes",
+    "WATCH": "avoid passes AND opportunity does not pass"
+  },
+  "arms": {
+    "primary": ["CONTROL", "AVOID_ONLY", "MOMENTUM_ONLY", "EFF_ONLY", "PRES_ONLY", "BREADTH_ONLY", "OPPORTUNITY_ONLY", "COMBINED"],
+    "diagnostic": ["AVOID+EFF", "AVOID+PRES", "AVOID+BREADTH", "COMBINED-EFF", "COMBINED-PRES", "COMBINED-BREADTH"],
+    "definitions": {
+      "CONTROL": "every token with a D price, S_a fresh and all inputs present (same data coverage as COMBINED)",
+      "MOMENTUM_ONLY": "RR1 A3: m5 buys at D >= 15 and buy share 0.5-0.9",
+      "X_ONLY": "signal X at moderate or better",
+      "COMBINED-X": "avoid passes AND opportunity rule recomputed on the other two signals (mean points >= 0.666)"
+    },
+    "coverage_rule": "All arms are evaluated only on tokens with complete data, so no arm gets a cleaner dataset. Coverage exclusions are reported."
+  },
+  "execution": {
+    "bankroll_usd": 50, "position_usd": 5, "max_concurrent_positions": 5,
+    "entry": "first priced RR1 checkpoint at >= +1 min after D (about 60 s latency)",
+    "buy_slippage": 0.03, "sell_slippage": 0.05, "fee_rate_each_side": 0.0125, "network_fee_usd": 0.05,
+    "buy_fail_prob": 0.15, "max_missing_obs_writeoff": 5, "seed": 20261217,
+    "exits": {"primary": "X1_quick (sell all at 1.5x, stop 0.6x, time stop 15 min)", "secondary": "X2_house_money"},
+    "stress": "sell slippage 10% and buy slippage 6% (2x)"
+  },
+  "outcomes": {
+    "CONFIRMED_RUG": "RugCheck report `rugged`=true on rr2 re-check at D+60 min",
+    "COLLAPSE_90": "last RR1 checkpoint price at >= +30 min <= 10% of the D price (not confirmed rugged)",
+    "VANISHED": "no priced RR1 checkpoint at >= +30 min",
+    "ALIVE": "otherwise",
+    "UNRESOLVED": "D window not yet closed or no D price",
+    "RUNNER": "max checkpoint price within 60 min >= 2.0 x entry fill price",
+    "rug_avoidance_rate": "(CONFIRMED_RUG + COLLAPSE_90 + VANISHED) rejected / all such tokens in the comparable universe; each type also reported separately",
+    "runner_miss_rate": "runners rejected / all runners in the comparable universe"
+  },
+  "statistics": {
+    "primary_hypothesis": "H1: with exit X1, COMBINED's net P/L per eligible opportunity (trade P/L, or 0 if not taken) beats AVOID_ONLY's. Paired by token.",
+    "secondary": "Q1, Q2, Q4-Q10 from the brief. Exploratory, Holm-adjusted.",
+    "ci": "95% bootstrap, 5,000 resamples, 1-hour time blocks (token-level within block), seed 20261217",
+    "robustness": "drop the top 1/3/5 winners; stress execution"
+  },
+  "schedule": {
+    "evaluation_period_utc": ["2026-12-17T00:00:00Z", "2026-12-24T00:00:00Z"],
+    "validation_period_utc": ["2026-12-24T00:00:00Z", "2026-12-31T00:00:00Z"],
+    "checkpoints": "Daily: engineering health only (counts, coverage, errors), no performance. 2026-12-24: single evaluation. 2026-12-31: validation (untouched until then).",
+    "sample_target": "at least 50 closed trades per primary arm in each period. The CANDIDATE arm may stay INSUFFICIENT DATA; that's reported, not extended.",
+    "stopping": "No early stopping for success. Infrastructure failure: pause and log."
+  },
+  "labels": {
+    "INSUFFICIENT DATA": "< 50 closed trades",
+    "INCONCLUSIVE": ">= 50 trades but the CI crosses 0 or results are inconsistent",
+    "PROMISING": "evaluation period: mean net > 0 and H1 CI lower bound > 0",
+    "VALIDATED IN SIMULATION": "PROMISING criteria hold again in the validation period, survive stress, max drawdown <= 50% of bankroll",
+    "NO DEMONSTRATED EDGE": "fails the above"
+  }
+}
