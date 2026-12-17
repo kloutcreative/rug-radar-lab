@@ -3,7 +3,7 @@
 // when we detect it (up to ~1 min late, so copy results are a pessimistic bound).
 const EXP = "CT1-CF";
 const NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x", SITE = "https://rug-radar-6vf.pages.dev";
-const RCS = "https://api.rugcheck.xyz/v1/tokens/";
+const RCS = "https://api.rugcheck.xyz/v1/tokens/", NL = String.fromCharCode(10);
 async function push(title, body, click, tags = "", prio = "default") {
   try {
     await fetch(NTFY, { method: "POST", body, headers: { Title: title.replace(/[^\x20-\x7E]/g, ""), Click: click || SITE, Tags: tags, Priority: prio } });
@@ -143,7 +143,7 @@ async function tick(env) {
     for (const f of found.filter(f => f.side === "buy").slice(0, 6)) {
       const q = pxs[f.mint], sym = q?.sym || f.mint.slice(0, 4), usd = q?.pu && q?.pn ? f.sol * q.pu / q.pn : null;
       const mc = q?.mc ? ` | mcap $${q.mc >= 1e6 ? (q.mc / 1e6).toFixed(2) + "M" : Math.round(q.mc / 1e3) + "K"}` : "";
-      await push(`${names[f.wallet]} bought $${sym}`, `${usd ? "$" + Math.round(usd) + " in" : f.sol.toFixed(2) + " SOL in"}${mc}\n${await rugLine(f.mint)}\nTap to run the full Rug Radar scan. Paper research, not a buy call.`, `${SITE}/#scan=${f.mint}`, "eyes");
+      await push(`${names[f.wallet]} bought $${sym}`, [`${usd ? "$" + Math.round(usd) + " in" : f.sol.toFixed(2) + " SOL in"}${mc}`, await rugLine(f.mint), "Tap to run the full Rug Radar scan. Paper research, not a buy call."].join(NL), `${SITE}/#scan=${f.mint}`, "eyes");
     }
   }
   // Daily summary at 14:00 UTC (8 AM Houston)
@@ -154,7 +154,7 @@ async function tick(env) {
     const rows = all.map(w => ({ l: w.label, ...stats(rounds(g[w.addr] || [], now)) })).filter(x => x.trades);
     const tot = rows.reduce((a, x) => a + x.copy_pnl, 0);
     const best = rows.sort((a, b) => b.copy_pnl - a.copy_pnl)[0];
-    await push("Rug Radar daily", `Last 24h: ${tr.length} wallet trades, copy P/L ${tot >= 0 ? "+" : "-"}$${Math.abs(tot).toFixed(2)} (fake $5 each).${best ? `\nBest wallet: ${best.l} ${best.copy_pnl >= 0 ? "+" : "-"}$${Math.abs(best.copy_pnl).toFixed(2)}` : ""}\nGrading: Dec 24 + Dec 31. Open the dashboard for details.`, SITE, "bar_chart");
+    await push("Rug Radar daily", [`Last 24h: ${tr.length} wallet trades, copy P/L ${tot >= 0 ? "+" : "-"}$${Math.abs(tot).toFixed(2)} (fake $5 each).`, best ? `Best wallet: ${best.l} ${best.copy_pnl >= 0 ? "+" : "-"}$${Math.abs(best.copy_pnl).toFixed(2)}` : "", "Grading: Dec 24 + Dec 31. Open the dashboard for details."].filter(Boolean).join(NL), SITE, "bar_chart");
   }
   // Breakage alert: every wallet failed this tick (max one per hour)
   if (errs && errs === wallets.length) {
