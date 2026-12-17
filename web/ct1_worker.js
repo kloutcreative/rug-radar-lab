@@ -4,10 +4,20 @@
 const EXP = "CT1-CF";
 const NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x", SITE = "https://rug-radar-6vf.pages.dev";
 const RCS = "https://api.rugcheck.xyz/v1/tokens/", NL = String.fromCharCode(10);
+let HOOK = null, PUSHLOG = [];
 async function push(title, body, click, tags = "", prio = "default") {
+  // Discord webhook if Micah set DISCORD_WEBHOOK (ntfy.sh rate-limits Cloudflare's shared IPs)
+  if (HOOK) {
+    try {
+      const r = await fetch(HOOK, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username: "Rug Radar", embeds: [{ title: title.slice(0, 250), description: body.slice(0, 1800), url: click || SITE, color: prio === "high" ? 0xff4d5e : 0x19e08a }] }) });
+      PUSHLOG.push("discord " + r.status); if (r.ok) return;
+    } catch (e) { PUSHLOG.push("discord err"); }
+  }
   try {
-    await fetch(NTFY, { method: "POST", body, headers: { Title: title.replace(/[^\x20-\x7E]/g, ""), Click: click || SITE, Tags: tags, Priority: prio } });
-  } catch (e) {}
+    const r = await fetch(NTFY, { method: "POST", body, headers: { Title: title.replace(/[^\x20-\x7E]/g, ""), Click: click || SITE, Tags: tags || "bell", Priority: prio } });
+    PUSHLOG.push("ntfy " + r.status);
+  } catch (e) { PUSHLOG.push("ntfy err"); }
 }
 async function rugLine(mint) {
   try {
@@ -90,7 +100,7 @@ async function dexMany(mints) {
 }
 
 async function tick(env) {
-  setRpcs(env);
+  setRpcs(env); HOOK = env.DISCORD_WEBHOOK || null; PUSHLOG = [];
   const db = env.DB, now = Date.now();
   for (const s of SCHEMA) await db.prepare(s).run();
   const have = (await db.prepare("SELECT COUNT(*) n FROM wallets").first()).n;
@@ -161,7 +171,7 @@ async function tick(env) {
     const last = await db.prepare("SELECT MAX(t_ms) t FROM health WHERE kind='alerted'").first();
     if (!last?.t || now - last.t > 36e5) { await push("Copy tracker is failing", `All ${errs} wallet checks failed this minute. Data source may be down.`, SITE, "warning", "high"); await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "alerted", "rpc").run(); }
   }
-  await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "tick", `wallets=${wallets.length}/${all.length} swaps=${found.length} priced=${priced} rpc_err=${errs} overflow=${overflow} tx_used=${P.txPerTick - budget}`).run();
+  await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "tick", `wallets=${wallets.length}/${all.length} swaps=${found.length} priced=${priced} rpc_err=${errs} overflow=${overflow} tx_used=${P.txPerTick - budget}${PUSHLOG.length ? " push=" + PUSHLOG.join(",") : ""}`).run();
   await db.prepare("DELETE FROM health WHERE t_ms < ?").bind(now - 3 * 864e5).run();
 }
 
@@ -215,7 +225,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const u = new URL(req.url), db = env.DB, J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: cors });
     try {
-      if (u.pathname === "/test-alert") { await push("Rug Radar alerts are on", "You'll get a ping when a tracked wallet buys, plus a daily summary at 8 AM.", SITE, "white_check_mark"); return J({ ok: true }); }
+      if (u.pathname === "/test-alert") { HOOK = env.DISCORD_WEBHOOK || null; PUSHLOG = []; await push("Rug Radar alerts are on", "You'll get a ping when a tracked wallet buys, plus a daily summary at 8 AM.", SITE, "white_check_mark"); return J({ ok: true, sent: PUSHLOG }); }
       if (u.pathname === "/status") {
         return J({ experiment: EXP, label: "SIMULATED / paper only", source: env.HELIUS_KEY ? "helius" : "public_rpc", wallets: (await db.prepare("SELECT COUNT(*) n FROM wallets").first()).n,
           trades: (await db.prepare("SELECT COUNT(*) n FROM trades").first()).n,
