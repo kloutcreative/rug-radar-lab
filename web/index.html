@@ -778,8 +778,9 @@ function go(v){
   window.scrollTo({top:0});
 }
 document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.tab)});
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-go(location.hash.slice(1)||'home');
+function route(){const h=location.hash.slice(1);if(h.startsWith('scan=')){const m=h.slice(5);go('scan');$('q').value=m;$('f').requestSubmit();return}go(h||'home')}
+window.addEventListener('hashchange',route);
+route();
 
 $('pst').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(t){$('q').value=t;$('f').requestSubmit()}}catch{$('q').focus()}};
 $('q').addEventListener('input',()=>{$('pst').hidden=!!$('q').value});

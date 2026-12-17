@@ -17,6 +17,25 @@ RR2 = "https://rr2-collector.micahsashington1.workers.dev"
 OUT = os.path.join(os.path.dirname(__file__), "results")
 READY = {"evaluation": "2026-12-24T01:05:00Z", "validation": "2026-12-31T01:05:00Z"}
 MIN_N = 50
+NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x"
+CT1 = "https://ct1-collector.micahsashington1.workers.dev"
+
+
+def watchdog():
+    """Ping Micah's phone if any collector has gone quiet for 30+ minutes."""
+    import httpx
+    bad = []
+    for name, url in (("Rug check", RR1), ("Buying check", RR2), ("Copy tracker", CT1)):
+        try:
+            t = httpx.get(url + "/status", timeout=20).json().get("last_ticks", [{}])[0].get("t_ms", 0)
+            if (now().timestamp() * 1000 - t) > 30 * 60 * 1000:
+                bad.append(f"{name}: last ran {int((now().timestamp()*1000 - t)/60000)} min ago")
+        except Exception as e:
+            bad.append(f"{name}: not answering")
+    if bad:
+        httpx.post(NTFY, content="\n".join(bad), headers={"Title": "Rug Radar: a tracker stopped", "Tags": "warning", "Priority": "high"})
+    return bad
+
 
 
 def now():
@@ -75,6 +94,7 @@ def main(mode):
     os.makedirs(OUT, exist_ok=True)
     rr1, rr2 = E.fetch(RR1, "rr1"), E.fetch(RR2, "rr2")
     if mode == "health":
+        print("watchdog:", watchdog())
         period = "evaluation" if now() < datetime(2026, 12, 24, tzinfo=timezone.utc) else "validation"
         r = E.evaluate(rr1, rr2, period)
         h = {k: r[k] for k in ("tokens_decided", "eligible", "exclusions", "combined_verdicts")}

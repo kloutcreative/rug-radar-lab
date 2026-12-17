@@ -2,6 +2,20 @@
 // Watches public Solana wallets, logs their swaps, and paper-copies $5 per buy at the price we see
 // when we detect it (up to ~1 min late, so copy results are a pessimistic bound).
 const EXP = "CT1-CF";
+const NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x", SITE = "https://rug-radar-6vf.pages.dev";
+const RCS = "https://api.rugcheck.xyz/v1/tokens/";
+async function push(title, body, click, tags = "", prio = "default") {
+  try {
+    await fetch(NTFY, { method: "POST", body, headers: { Title: title.replace(/[^\x20-\x7E]/g, ""), Click: click || SITE, Tags: tags, Priority: prio } });
+  } catch (e) {}
+}
+async function rugLine(mint) {
+  try {
+    const r = await fetch(RCS + mint + "/report/summary"); if (!r.ok) return "Rug check: no data yet";
+    const j = await r.json(), risks = (j.risks || []).filter(x => x.level === "danger").map(x => x.name).slice(0, 2);
+    return risks.length ? `Rug check: DANGER - ${risks.join(", ")}` : `Rug check: no danger flags (RugCheck score ${j.score_normalised ?? j.score ?? "?"})`;
+  } catch (e) { return "Rug check: unavailable"; }
+}
 let RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
 // Free Helius key (set by Micah as the HELIUS_KEY secret in Cloudflare); public RPCs rate-limit Cloudflare IPs.
 const setRpcs = env => { if (env.HELIUS_KEY) RPCS = [`https://mainnet.helius-rpc.com/?api-key=${env.HELIUS_KEY}`, "https://solana-rpc.publicnode.com"]; };
@@ -69,7 +83,7 @@ async function dexMany(mints) {
     for (const p of await r.json()) {
       const a = p.baseToken?.address; if (!a || p.quoteToken?.address !== WSOL) continue;
       const liq = p.liquidity?.usd || 0;
-      if (!out[a] || liq > out[a].liq) out[a] = { pn: Number(p.priceNative), pu: Number(p.priceUsd), sym: p.baseToken.symbol, liq };
+      if (!out[a] || liq > out[a].liq) out[a] = { pn: Number(p.priceNative), pu: Number(p.priceUsd), sym: p.baseToken.symbol, liq, mc: p.marketCap || p.fdv };
     }
   }
   return out;
@@ -112,9 +126,8 @@ async function tick(env) {
     } catch (e) { errs++; await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "rpc_error", `${w.label}: ${String(e).slice(0, 140)}`).run(); }
     await wait(150);
   }
-  let priced = 0;
+  let priced = 0, px = {};
   if (found.length) {
-    let px = {};
     try { px = await dexMany([...new Set(found.map(f => f.mint))]); } catch (e) { await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "dex_error", String(e).slice(0, 140)).run(); }
     const seen = Date.now();
     for (const f of found) {
@@ -122,6 +135,31 @@ async function tick(env) {
       await db.prepare("INSERT OR IGNORE INTO trades VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
         .bind(f.sig, f.wallet, f.t_ms, seen, f.mint, q?.sym || null, f.side, f.sol, f.tokens, f.sol / f.tokens, q ? q.pn : null, q && q.pn ? q.pu / q.pn : null).run();
     }
+  }
+  // Phone alerts: one per new buy, with a quick rug check (paper research only)
+  if (found.length) {
+    const names = Object.fromEntries(all.map(w => [w.addr, w.label]));
+    const pxs = px;
+    for (const f of found.filter(f => f.side === "buy").slice(0, 6)) {
+      const q = pxs[f.mint], sym = q?.sym || f.mint.slice(0, 4), usd = q?.pu && q?.pn ? f.sol * q.pu / q.pn : null;
+      const mc = q?.mc ? ` | mcap $${q.mc >= 1e6 ? (q.mc / 1e6).toFixed(2) + "M" : Math.round(q.mc / 1e3) + "K"}` : "";
+      await push(`${names[f.wallet]} bought $${sym}`, `${usd ? "$" + Math.round(usd) + " in" : f.sol.toFixed(2) + " SOL in"}${mc}\n${await rugLine(f.mint)}\nTap to run the full Rug Radar scan. Paper research, not a buy call.`, `${SITE}/#scan=${f.mint}`, "eyes");
+    }
+  }
+  // Daily summary at 14:00 UTC (8 AM Houston)
+  const d = new Date(now);
+  if (d.getUTCHours() === 14 && d.getUTCMinutes() === 0) {
+    const tr = (await db.prepare("SELECT wallet,t_ms,seen_ms,mint,sym,side,sol,cprice,sol_usd FROM trades WHERE t_ms>?").bind(now - 864e5).all()).results;
+    const g = {}; for (const t of tr) (g[t.wallet] ||= []).push(t);
+    const rows = all.map(w => ({ l: w.label, ...stats(rounds(g[w.addr] || [], now)) })).filter(x => x.trades);
+    const tot = rows.reduce((a, x) => a + x.copy_pnl, 0);
+    const best = rows.sort((a, b) => b.copy_pnl - a.copy_pnl)[0];
+    await push("Rug Radar daily", `Last 24h: ${tr.length} wallet trades, copy P/L ${tot >= 0 ? "+" : "-"}$${Math.abs(tot).toFixed(2)} (fake $5 each).${best ? `\nBest wallet: ${best.l} ${best.copy_pnl >= 0 ? "+" : "-"}$${Math.abs(best.copy_pnl).toFixed(2)}` : ""}\nGrading: Dec 24 + Dec 31. Open the dashboard for details.`, SITE, "bar_chart");
+  }
+  // Breakage alert: every wallet failed this tick (max one per hour)
+  if (errs && errs === wallets.length) {
+    const last = await db.prepare("SELECT MAX(t_ms) t FROM health WHERE kind='alerted'").first();
+    if (!last?.t || now - last.t > 36e5) { await push("Copy tracker is failing", `All ${errs} wallet checks failed this minute. Data source may be down.`, SITE, "warning", "high"); await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "alerted", "rpc").run(); }
   }
   await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "tick", `wallets=${wallets.length}/${all.length} swaps=${found.length} priced=${priced} rpc_err=${errs} overflow=${overflow} tx_used=${P.txPerTick - budget}`).run();
   await db.prepare("DELETE FROM health WHERE t_ms < ?").bind(now - 3 * 864e5).run();
@@ -177,6 +215,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const u = new URL(req.url), db = env.DB, J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: cors });
     try {
+      if (u.pathname === "/test-alert") { await push("Rug Radar alerts are on", "You'll get a ping when a tracked wallet buys, plus a daily summary at 8 AM.", SITE, "white_check_mark"); return J({ ok: true }); }
       if (u.pathname === "/status") {
         return J({ experiment: EXP, label: "SIMULATED / paper only", source: env.HELIUS_KEY ? "helius" : "public_rpc", wallets: (await db.prepare("SELECT COUNT(*) n FROM wallets").first()).n,
           trades: (await db.prepare("SELECT COUNT(*) n FROM trades").first()).n,

@@ -1,7 +1,7 @@
 name: grade
 on:
   schedule:
-    - cron: "20 6 * * *"      # daily health counts (00:20 Houston)
+    - cron: "20 */6 * * *"    # every 6 hours: health counts + watchdog
     - cron: "10 14 24 12 *"   # Dec 24 8:10 AM Houston: grade week 1
     - cron: "10 14 31 12 *"   # Dec 31 8:10 AM Houston: grade week 2
   workflow_dispatch:
