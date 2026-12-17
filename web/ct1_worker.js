@@ -8,7 +8,7 @@ const setRpcs = env => { if (env.HELIUS_KEY) RPCS = [`https://mainnet.helius-rpc
 const DEX = "https://api.dexscreener.com/tokens/v1/solana/";
 const WSOL = "So11111111111111111111111111111111111111112";
 const STABLE = new Set(["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]);
-const P = { size: 5, buySlip: 0.03, sellSlip: 0.05, fee: 0.01, maxWallets: 20, txPerTick: 22, sigLimit: 25, timeoutH: 24 };
+const P = { size: 5, buySlip: 0.03, sellSlip: 0.05, fee: 0.01, maxWallets: 20, txPerTick: 30, perWallet: 6, sigLimit: 100, timeoutH: 24 };
 const SEED = [
   ["5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij", "slingoor"], ["862TYSvRYoiHAK3F3WwTRYAfuGiQaGdxedN9AGvRGWo2", "Wugi"],
   ["78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2", "Sheep"], ["5dzH7gh5FjtrxUwtfBufJyTBA4fyCUGheZsdYQsE9vag", "Hermes"],
@@ -81,7 +81,10 @@ async function tick(env) {
   for (const s of SCHEMA) await db.prepare(s).run();
   const have = (await db.prepare("SELECT COUNT(*) n FROM wallets").first()).n;
   if (!have) for (const [a, l] of SEED) await db.prepare("INSERT OR IGNORE INTO wallets VALUES(?,?,?,?,?)").bind(a, l, now, null, "seed").run();
-  const wallets = (await db.prepare("SELECT * FROM wallets ORDER BY added_ms").all()).results;
+  const all = (await db.prepare("SELECT * FROM wallets ORDER BY added_ms").all()).results;
+  // Over 12 wallets: each wallet is polled every other minute, so the free RPC plan stays under its monthly credits.
+  const every = Math.ceil(all.length / 12), slot = Math.floor(now / 60000) % every;
+  const wallets = all.filter((_, i) => i % every === slot);
   let budget = P.txPerTick, found = [], errs = 0, overflow = 0;
   for (const w of wallets) {
     try {
@@ -94,10 +97,11 @@ async function tick(env) {
       const sigs = (await rpc("getSignaturesForAddress", [w.addr, opt])).reverse(); // oldest first
       if (sigs.length === P.sigLimit) overflow++;
       let lastDone = null;
+      let mine = 0;
       for (const s of sigs) {
-        if (s.err) { lastDone = s.signature; continue; }
-        if (budget <= 0) break;
-        budget--;
+        if (s.err) { lastDone = s.signature; continue; } // failed sniper retries: skip without fetching
+        if (budget <= 0 || mine >= P.perWallet) break;
+        budget--; mine++;
         const tx = await rpc("getTransaction", [s.signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
         const sw = parseSwap(tx, w.addr);
         if (sw) found.push({ ...sw, sig: s.signature, wallet: w.addr, t_ms: (s.blockTime || tx?.blockTime || now / 1000) * 1000 });
@@ -119,7 +123,7 @@ async function tick(env) {
         .bind(f.sig, f.wallet, f.t_ms, seen, f.mint, q?.sym || null, f.side, f.sol, f.tokens, f.sol / f.tokens, q ? q.pn : null, q && q.pn ? q.pu / q.pn : null).run();
     }
   }
-  await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "tick", `wallets=${wallets.length} swaps=${found.length} priced=${priced} rpc_err=${errs} overflow=${overflow} tx_used=${P.txPerTick - budget}`).run();
+  await db.prepare("INSERT INTO health VALUES(?,?,?)").bind(now, "tick", `wallets=${wallets.length}/${all.length} swaps=${found.length} priced=${priced} rpc_err=${errs} overflow=${overflow} tx_used=${P.txPerTick - budget}`).run();
   await db.prepare("DELETE FROM health WHERE t_ms < ?").bind(now - 3 * 864e5).run();
 }
 
