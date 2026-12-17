@@ -1,1 +1,11 @@
-{"note":"waiting for first daily run"}
+{
+ "tokens_decided": 0,
+ "eligible": 0,
+ "exclusions": {
+  "window_open": 92
+ },
+ "combined_verdicts": {},
+ "period": "evaluation",
+ "updated_utc": "2026-12-17T00:29:23Z",
+ "note": "Counts only. No performance until the checkpoint."
+}
