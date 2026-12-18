@@ -1,11 +1,11 @@
 {
- "tokens_decided": 7520,
+ "tokens_decided": 9254,
  "eligible": 112,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 491,
-  "no D price": 2006,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 1058,
-  "rr-2.0 UNVERIFIED": 3686,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 838,
+  "no D price": 2512,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 1709,
+  "rr-2.0 UNVERIFIED": 3916,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 74,
   "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 60,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 8,
@@ -13,15 +13,15 @@
   "opportunity UNVERIFIED: fewer than 10 buys": 3,
   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 1,
   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 12,
-  "window_open": 168
+  "window_open": 192
  },
  "combined_verdicts": {
-  "UNVERIFIED": 5517,
-  "AVOID": 1952,
+  "UNVERIFIED": 6661,
+  "AVOID": 2542,
   "WATCH": 43,
   "CANDIDATE": 8
  },
  "period": "evaluation",
- "updated_utc": "2026-12-18T13:01:50Z",
+ "updated_utc": "2026-12-18T22:12:42Z",
  "note": "Counts only. No performance until the checkpoint."
 }
