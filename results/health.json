@@ -1,11 +1,11 @@
 {
- "tokens_decided": 9254,
+ "tokens_decided": 10706,
  "eligible": 112,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 838,
-  "no D price": 2512,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 1709,
-  "rr-2.0 UNVERIFIED": 3916,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 1169,
+  "no D price": 2779,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 2405,
+  "rr-2.0 UNVERIFIED": 4074,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 74,
   "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 60,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 8,
@@ -16,12 +16,12 @@
   "window_open": 192
  },
  "combined_verdicts": {
-  "UNVERIFIED": 6661,
-  "AVOID": 2542,
+  "UNVERIFIED": 7559,
+  "AVOID": 3096,
   "WATCH": 43,
   "CANDIDATE": 8
  },
  "period": "evaluation",
- "updated_utc": "2026-12-18T22:12:42Z",
+ "updated_utc": "2026-12-19T05:28:46Z",
  "note": "Counts only. No performance until the checkpoint."
 }
