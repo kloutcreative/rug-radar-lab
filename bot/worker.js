@@ -22,7 +22,7 @@ const ARMS = {
   safe: { id: "safe", label: "Safe bot", p: "", L: LIMITS, accept: (cv) => cv === "CANDIDATE", half: false },
   lab1: { id: "lab1", label: "Lab bot", p: "l_", lab: true, L: { ...LIMITS, tp_mult: 3, sl_mult: 0.7, timeout_min: 60, max_signal_age_min: 3 }, accept: (cv) => cv === "LAB", half: false },
   snipe: { id: "snipe", label: "Snipe bot", p: "s_", snipe: true, C: SNIPE_COSTS, L: { ...LIMITS, size_usd: 10, max_open: 5, max_entries_per_day: 40, tp_mult: 1.5, sl_mult: 0.6, timeout_min: 5, max_signal_age_min: 2 }, accept: (cv) => cv === "SNIPE", half: false },
-  risky: { id: "risky", label: "Risky bot", p: "b_", L: { ...LIMITS, tp_mult: 2, sl_mult: 0.4, timeout_min: 60, runner_mult: 5 }, accept: (cv, v, opp) => (v === "NO RED FLAGS" || v === "CAREFUL") && opp !== "FAIL", half: true },
+  risky: { id: "risky", label: "Risky bot", p: "b_", L: { ...LIMITS, tp_mult: 2, sl_mult: 0.4, timeout_min: 60, runner_mult: 5 }, accept: (cv, v, opp) => (v === "NO RED FLAGS" || v === "CAREFUL") && opp === "PASS", half: true },
 };
 const wrap = (db, A) => ({ prepare: q => db.prepare(A.p ? q.replace(/\b(kv|pos|trades|health)\b/g, A.p + "$1") : q) });
 const cors = { "content-type": "application/json", "access-control-allow-origin": "*" };
@@ -225,6 +225,7 @@ async function tick(env, A) {
     if (nOpen >= LIMITS.max_open || st.day_entries >= LIMITS.max_entries_per_day || st.cash < LIMITS.size_usd + COSTS.priority_usd_each_side) continue;
     let live = null; try { live = (await prices([d.mint]))[d.mint]; } catch (e) {}
     const lp = live?.priceUsd ? Number(live.priceUsd) : null; if (!lp) continue;
+    if (!A.snipe && (live.txns?.m5?.buys || 0) < 3) { log.push("dead " + d.mint.slice(0, 6)); continue; }
     if (A.snipe) { seenSet.add(d.mint); st.signals_today++; }
     const sym = live.baseToken?.symbol || d.mint.slice(0, 4);
     const b = ex.buy(d.mint, lp, LIMITS.size_usd);

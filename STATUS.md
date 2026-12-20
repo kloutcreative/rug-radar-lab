@@ -43,5 +43,7 @@ NOT tracked: Cupsey. Address 2fg5QD...rx6f is unverified (only uwuu.ai links it 
 ## Results snapshot (2026-12-19)
 Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just started.
 
+- Another chat (12-20 UTC) changed px1: Risky now needs buying check PASS; non-snipe arms skip coins with <3 buys in 5 min. Merged into repo 117ba28+. ALWAYS commit live changes to the repo before deploying, or the next deploy overwrites them.
+
 ## Experiment log
 - 2026-12-19 E1 replay grid (lab/replay_lab.py, 9,212 clean coins, 2,304 variants). Buy-everything: -$3.36/trade. Best: buyers>=2x sellers (5 min) + liquidity>=$5k, exit 3x / -30% / 60 min: design +$0.98/trade (n=54), holdout +$5.58/trade (n=24). Holdout too small; next = run it as a live paper arm.
