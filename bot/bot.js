@@ -5,7 +5,7 @@ const SITE = "https://rug-radar-6vf.pages.dev", NTFY = "https://ntfy.sh/rugradar
 const DEX = "https://api.dexscreener.com/tokens/v1/solana/";
 const LIMITS = { bankroll_start: 200, size_usd: 20, max_open: 5, daily_loss_stop_usd: 40, max_entries_per_day: 20, tp_mult: 1.5, sl_mult: 0.6, timeout_min: 15, max_signal_age_min: 3, vanish_min: 10 };
 // Realistic retail costs (docs/research/03_execution.md, "realistic" column)
-const COSTS = { buy_slip: 0.08, sell_slip: 0.05, fee_each_side: 0.0225, priority_usd_each_side: 0.45, fail_prob: 0.25, sell_retry_prob: 0.15 };
+const BASE_COSTS = { buy_slip: 0.08, sell_slip: 0.05, fee_each_side: 0.0225, priority_usd_each_side: 0.45, fail_prob: 0.25, sell_retry_prob: 0.15 };
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)",
   "CREATE TABLE IF NOT EXISTS pos(mint TEXT PRIMARY KEY, sym TEXT, entry_ms INT, entry_px REAL, tokens REAL, cost_usd REAL, last_px REAL, last_ms INT, half INT DEFAULT 0)",
@@ -14,8 +14,13 @@ const SCHEMA = [
 ];
 // Two paper bots side by side. "safe" = original rules (tables unprefixed). "risky" = looser entries, wider stop,
 // longer hold, sells half at 2x and lets the rest run (stop moves to break-even after the half sells).
+// Snipe arm: buys EVERY new coin the moment our tracker first sees it (no filters). Uses harsher sniping costs:
+// contested launches mean bigger slippage, more failed buys and higher priority tips. Our feed is seconds-to-minutes
+// late, so this tests "buy instantly, no checks", not true same-block sniping.
+const SNIPE_COSTS = { buy_slip: 0.15, sell_slip: 0.12, fee_each_side: 0.0225, priority_usd_each_side: 1.0, fail_prob: 0.4, sell_retry_prob: 0.25 };
 const ARMS = {
   safe: { id: "safe", label: "Safe bot", p: "", L: LIMITS, accept: (cv) => cv === "CANDIDATE", half: false },
+  snipe: { id: "snipe", label: "Snipe bot", p: "s_", snipe: true, C: SNIPE_COSTS, L: { ...LIMITS, size_usd: 10, max_open: 5, max_entries_per_day: 40, tp_mult: 1.5, sl_mult: 0.6, timeout_min: 5, max_signal_age_min: 2 }, accept: (cv) => cv === "SNIPE", half: false },
   risky: { id: "risky", label: "Risky bot", p: "b_", L: { ...LIMITS, tp_mult: 2, sl_mult: 0.4, timeout_min: 60, runner_mult: 5 }, accept: (cv, v, opp) => (v === "NO RED FLAGS" || v === "CAREFUL") && opp !== "FAIL", half: true },
 };
 const wrap = (db, A) => ({ prepare: q => db.prepare(A.p ? q.replace(/\b(kv|pos|trades|health)\b/g, A.p + "$1") : q) });
@@ -25,22 +30,22 @@ const cors = { "content-type": "application/json", "access-control-allow-origin"
 
 // ---- Execution adapters. Only the paper one exists; live is deliberately not implemented. ----
 class PaperExecutor {
-  constructor(seed) { this.seed = seed; }
+  constructor(seed, C) { this.seed = seed; this.C = C; }
   luck(mint) { let h = 2166136261; for (const c of this.seed + mint) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; }
   buy(mint, px, usd) {
-    if (this.luck(mint) < COSTS.fail_prob) return { ok: false, cost: COSTS.priority_usd_each_side };
-    const fill = px * (1 + COSTS.buy_slip), spend = usd * (1 - COSTS.fee_each_side);
-    return { ok: true, fill, tokens: spend / fill, cost: usd + COSTS.priority_usd_each_side };
+    if (this.luck(mint) < this.C.fail_prob) return { ok: false, cost: this.C.priority_usd_each_side };
+    const fill = px * (1 + this.C.buy_slip), spend = usd * (1 - this.C.fee_each_side);
+    return { ok: true, fill, tokens: spend / fill, cost: usd + this.C.priority_usd_each_side };
   }
   sell(tokens, px) {
     if (!px) return { proceeds: 0, fill: 0 };
-    const retry = this.luck("sell" + px) < COSTS.sell_retry_prob; // failed sell: pay again and get a worse price
-    const fill = px * (1 - COSTS.sell_slip) * (retry ? 0.9 : 1);
-    return { proceeds: Math.max(0, tokens * fill * (1 - COSTS.fee_each_side) - COSTS.priority_usd_each_side * (retry ? 2 : 1)), fill };
+    const retry = this.luck("sell" + px) < this.C.sell_retry_prob; // failed sell: pay again and get a worse price
+    const fill = px * (1 - this.C.sell_slip) * (retry ? 0.9 : 1);
+    return { proceeds: Math.max(0, tokens * fill * (1 - this.C.fee_each_side) - this.C.priority_usd_each_side * (retry ? 2 : 1)), fill };
   }
 }
 class LiveExecutor { buy() { throw new Error("Live trading is not built. Paper only."); } sell() { throw new Error("Live trading is not built."); } }
-const executor = env => { if ((env.MODE || "paper") !== "paper") throw new Error("MODE must be 'paper'"); return new PaperExecutor("px1-20261217"); };
+const executor = (env, costs, arm) => { if ((env.MODE || "paper") !== "paper") throw new Error("MODE must be 'paper'"); return new PaperExecutor("px1-20261217" + (arm || ""), costs); };
 
 const day = ms => new Date(ms).toISOString().slice(0, 10);
 async function kv(db, k, d = null) {
@@ -60,7 +65,7 @@ async function prices(mints) {
 }
 
 async function tick(env, A) {
-  const LIMITS = A.L, db = wrap(env.DB, A), now = Date.now(), ex = executor(env), log = [];
+  const LIMITS = A.L, COSTS = A.C || BASE_COSTS, db = wrap(env.DB, A), now = Date.now(), ex = executor(env, COSTS, A.id === "snipe" ? "snipe" : ""), log = [];
   let st = await kv(db, "state", null);
   if (!st) { for (const q of SCHEMA) await db.prepare(q).run(); st = { cash: LIMITS.bankroll_start, cursor: now - 60000, day: day(now), day_pnl: 0, day_entries: 0, signals_today: 0, paused_reason: null, fees: 0 }; }
   if (st.day !== day(now)) { st.day = day(now); st.day_pnl = 0; st.day_entries = 0; st.signals_today = 0; if (st.paused_reason === "daily_loss") st.paused_reason = null; }
@@ -100,7 +105,8 @@ async function tick(env, A) {
   if (st.day_pnl + Math.min(0, unreal) <= -LIMITS.daily_loss_stop_usd && st.paused_reason !== "daily_loss") { st.paused_reason = "daily_loss"; await push(`${A.label} paused for today`, `Hit the -$${LIMITS.daily_loss_stop_usd} daily loss stop. It restarts at midnight UTC.`); }
 
   // 2) New signals from RR1 decisions (read-only), with RR2 pre-decision snapshot
-  const decs = (await env.RR1.prepare("SELECT mint, decision_ms, rc, pair FROM decisions WHERE decision_ms > ? ORDER BY decision_ms LIMIT 15").bind(st.cursor - 30000).all()).results;
+  const decs = (A.snipe ? await env.RR1.prepare("SELECT mint, seen_ms AS decision_ms FROM seen WHERE seen_ms > ? ORDER BY seen_ms LIMIT 15").bind(st.cursor - 30000).all()
+    : await env.RR1.prepare("SELECT mint, decision_ms, rc, pair FROM decisions WHERE decision_ms > ? ORDER BY decision_ms LIMIT 15").bind(st.cursor - 30000).all()).results;
   const seenSet = new Set(st.recent || []);
   const held = new Set((await db.prepare("SELECT mint FROM pos").all()).results.map(r => r.mint));
   let nOpen = held.size;
@@ -109,7 +115,7 @@ async function tick(env, A) {
     if (seenSet.has(d.mint)) continue; seenSet.add(d.mint); st.signals_today++;
     if (now - d.decision_ms > LIMITS.max_signal_age_min * 6e4 || held.has(d.mint)) continue;
     let cv = null, rv = null, op = null;
-    try {
+    if (A.snipe) cv = "SNIPE"; else try {
       const rc = d.rc && d.rc !== "null" ? JSON.parse(d.rc) : null, pd = d.pair ? JSON.parse(d.pair) : null;
       const sn = await env.RR2.prepare("SELECT t_ms, pair FROM snaps WHERE mint=? ORDER BY t_ms DESC").bind(d.mint).first();
       const pa = sn?.pair ? JSON.parse(sn.pair) : null;
@@ -132,7 +138,7 @@ async function tick(env, A) {
     }
     await db.prepare("INSERT INTO pos(mint,sym,entry_ms,entry_px,tokens,cost_usd,last_px,last_ms) VALUES(?,?,?,?,?,?,?,?)").bind(d.mint, sym, now, b.fill, b.tokens, b.cost, lp, now).run();
     nOpen++; held.add(d.mint); await setkv(db, "state", st);
-    await push(`${A.label} bought $${sym}`, `${cv === "CANDIDATE" ? "Passed rug check + buying check" : `Rug check: ${rv} (risky entry)`}. $${LIMITS.size_usd} paper trade. ${A.half ? `Sells half at ${LIMITS.tp_mult}x, rest rides to ${LIMITS.runner_mult}x` : `Sells at ${LIMITS.tp_mult}x`}, stop ${LIMITS.sl_mult}x, max ${LIMITS.timeout_min} min. Fake money.`, `${SITE}/#scan=${d.mint}`);
+    await push(`${A.label} bought $${sym}`, `${cv === "SNIPE" ? "New coin, bought instantly with no checks" : cv === "CANDIDATE" ? "Passed rug check + buying check" : `Rug check: ${rv} (risky entry)`}. $${LIMITS.size_usd} paper trade. ${A.half ? `Sells half at ${LIMITS.tp_mult}x, rest rides to ${LIMITS.runner_mult}x` : `Sells at ${LIMITS.tp_mult}x`}, stop ${LIMITS.sl_mult}x, max ${LIMITS.timeout_min} min. Fake money.`, `${SITE}/#scan=${d.mint}`);
   }
   st.recent = [...seenSet].slice(-200); st.last_tick = now;
   await setkv(db, "state", st);
@@ -143,7 +149,7 @@ async function tick(env, A) {
 export default {
   async scheduled(e, env, ctx) { ctx.waitUntil((async () => { for (const A of Object.values(ARMS)) { try { await tick(env, A); } catch (err) { console.log(A.id, String(err)); } } })()); },
   async fetch(req, env) {
-    const u = new URL(req.url), A = ARMS[u.searchParams.get("bot")] || ARMS.safe, LIMITS = A.L, db = wrap(env.DB, A), J = o => new Response(JSON.stringify(o), { headers: cors });
+    const u = new URL(req.url), A = ARMS[u.searchParams.get("bot")] || ARMS.safe, LIMITS = A.L, COSTS = A.C || BASE_COSTS, db = wrap(env.DB, A), J = o => new Response(JSON.stringify(o), { headers: cors });
     try {
       if (u.pathname === "/status") {
         const st = await kv(db, "state", null);
