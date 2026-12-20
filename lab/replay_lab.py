@@ -81,7 +81,7 @@ def run(coins, flt, ex, seed=7):
     rng = random.Random(seed)
     pnls = [trade(c, *ex, rng) for c in coins if flt(feats(c))]
     if not pnls:
-        return dict(n=0, pnl=0, win=0, med=0)
+        return dict(n=0, pnl=0, win=0, med=0, per=0.0)
     return dict(n=len(pnls), pnl=round(sum(pnls), 2), win=round(100 * sum(p > 0 for p in pnls) / len(pnls)),
                 med=round(statistics.median(pnls), 2), per=round(sum(pnls) / len(pnls), 2))
 

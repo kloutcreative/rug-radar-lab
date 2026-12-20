@@ -46,5 +46,8 @@ Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just 
 
 - Another chat (12-20 UTC) changed px1: Risky now needs buying check PASS; non-snipe arms skip coins with <3 buys in 5 min. Merged into repo 117ba28+. ALWAYS commit live changes to the repo before deploying, or the next deploy overwrites them.
 
+- 2026-12-20 loop fixes (flagged by 'Rug Radar sniper experiment recovery' chat): loop.py only uses coins before Dec 17 until 2027-01-01 (blind window), split 60/25/15 design/holdout/fresh, promotion needs holdout n>=50, bootstrap 5th pct > 0, profit at 2x costs, fresh slice > 0 (n>=15), +$0.50 vs champion, max 1 per 7 days. Note: E1 (Lab bot rule) was found on blind-window coins before this fix; treat it as exploratory.
+- Copy trading: 'we make robots' chat (W1, pumpdata data) found past human-speed winners went 91 up / 93 down the following days when copied. Copy bot + Helius webhook deprioritized; ct1 keeps tracking as a cheap live check.
+
 ## Experiment log
 - 2026-12-19 E1 replay grid (lab/replay_lab.py, 9,212 clean coins, 2,304 variants). Buy-everything: -$3.36/trade. Best: buyers>=2x sellers (5 min) + liquidity>=$5k, exit 3x / -30% / 60 min: design +$0.98/trade (n=54), holdout +$5.58/trade (n=24). Holdout too small; next = run it as a live paper arm.

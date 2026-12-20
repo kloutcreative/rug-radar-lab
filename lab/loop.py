@@ -17,7 +17,33 @@ HERE = os.path.dirname(__file__)
 RR1 = "https://rr1-collector.micahsashington1.workers.dev"
 BOT = "https://px1-bot.micahsashington1.workers.dev"
 NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x"
-MIN_HOLD, MARGIN = 30, 0.50
+MIN_HOLD, MIN_FRESH, MARGIN = 50, 15, 0.50
+BLIND_START = 1797465600000          # 2026-12-17 00:00 UTC: RR1/RR2 pre-registered test window
+BLIND_LIFT = datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc)  # after the Dec 31 grade
+COOLDOWN_DAYS = 7                    # at most one new Champion per week
+
+
+def pnls(coins, c, mult=1.0):
+    """Per-trade P/L list for a rule; mult scales every cost (2.0 = double costs)."""
+    import random
+    saved = dict(L.COSTS)
+    for k in ("buy_slip", "sell_slip", "fee", "prio"):
+        L.COSTS[k] = saved[k] * mult
+    rng = random.Random(7)
+    out = [L.trade(x, c["tp"], c["sl"], c["timeout"], rng) for x in coins if flt(c["rule"])(L.feats(x))]
+    L.COSTS.update(saved)
+    return out
+
+
+def boot_low(xs, n=2000):
+    """5th percentile of the mean from bootstrap resampling: > 0 means the profit is unlikely to be luck."""
+    import random
+    if len(xs) < 2:
+        return float("-inf")
+    rng = random.Random(11); means = []
+    for _ in range(n):
+        means.append(sum(rng.choice(xs) for _ in xs) / len(xs))
+    means.sort(); return means[int(0.05 * n)]
 
 
 def fetch():
@@ -53,8 +79,11 @@ def main():
     if "--no-fetch" not in sys.argv:
         fetch()
     coins = L.load()
-    cut = int(len(coins) * 0.6)
-    design, hold = coins[:cut], coins[cut:]
+    gated = datetime.datetime.now(datetime.timezone.utc) < BLIND_LIFT
+    if gated:  # do not learn from (or report on) the pre-registered test window until it is graded
+        coins = [c for c in coins if c["t"] < BLIND_START]
+    a, b = int(len(coins) * 0.60), int(len(coins) * 0.85)
+    design, hold, fresh = coins[:a], coins[a:b], coins[b:]
     champ = json.load(open(os.path.join(HERE, "champion.json")))
     best = None
     grid = itertools.product([0, 5, 20, 50], [0, 1.5, 2, 3], [0, 2000, 5000, 10000, 20000],
@@ -67,7 +96,8 @@ def main():
         if r["n"] >= 50 and (best is None or r["per"] > best[1]["per"]):
             best = (c, r)
     ch_hold = score(hold, champ)
-    msg = [f"Coins: {len(coins)} ({len(design)} design / {len(hold)} holdout). Rules tried: {tried}.",
+    msg = [("BLIND WINDOW: only coins before Dec 17 are used until the Dec 31 grade. " if gated else "") +
+           f"Coins: {len(coins)} ({len(design)} design / {len(hold)} holdout / {len(fresh)} fresh). Rules tried: {tried}.",
            f"Champion v{champ['v']} on holdout: {ch_hold['per']:+.2f}/trade over {ch_hold['n']}."]
     promoted = False
     if best:
@@ -75,7 +105,14 @@ def main():
         h = score(hold, c)
         msg.append(f"Challenger {c['rule']} tp{c['tp']} sl{c['sl']} {c['timeout']}m: design {r['per']:+.2f} (n={r['n']}), holdout {h['per']:+.2f} (n={h['n']}).")
         same = all(c[k] == champ[k] for k in ("rule", "tp", "sl", "timeout"))
-        if not same and h["n"] >= MIN_HOLD and h["per"] > 0 and h["per"] >= ch_hold["per"] + MARGIN:
+        hp = pnls(hold, c); lo = boot_low(hp); h2 = pnls(hold, c, 2.0); fr = pnls(fresh, c)
+        h2per = sum(h2) / len(h2) if h2 else 0; frper = sum(fr) / len(fr) if fr else 0
+        since = datetime.date.fromisoformat(champ.get("since", "2000-01-01"))
+        cool = (datetime.date.today() - since).days >= COOLDOWN_DAYS or champ["v"] == 1
+        msg.append(f"Checks: holdout n={h['n']} (need {MIN_HOLD}), luck test low={lo:+.2f} (need >0), "
+                   f"double costs {h2per:+.2f} (need >0), fresh {frper:+.2f} n={len(fr)} (need >0, n>={MIN_FRESH}), cooldown {'ok' if cool else 'wait'}.")
+        if (not same and h["n"] >= MIN_HOLD and lo > 0 and h["per"] >= ch_hold["per"] + MARGIN
+                and h2per > 0 and len(fr) >= MIN_FRESH and frper > 0 and cool):
             new = dict(c, v=champ["v"] + 1, since=str(datetime.date.today()),
                        why=f"holdout {h['per']:+.2f}/trade n={h['n']} vs champion {ch_hold['per']:+.2f}")
             if "--dry" not in sys.argv:
@@ -83,8 +120,9 @@ def main():
             msg.append(f"PROMOTED to Champion v{new['v']}. New paper bot starts fresh.")
             promoted = True
         else:
-            msg.append("No promotion (guardrails: holdout n>=30, profit after costs, beat champion by $0.50/trade).")
-    msg += ["Live: " + live("champ"), "Live: " + live("lab1"), "Live: " + live("safe")]
+            msg.append("No promotion: a new Champion must pass every check above and beat the current one by $0.50/trade.")
+    if not gated:
+        msg += ["Live: " + live("champ"), "Live: " + live("lab1"), "Live: " + live("safe")]
     text = "\n".join(msg)
     print(text)
     if "--dry" in sys.argv:
