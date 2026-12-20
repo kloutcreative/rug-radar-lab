@@ -51,3 +51,6 @@ Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just 
 
 ## Experiment log
 - 2026-12-19 E1 replay grid (lab/replay_lab.py, 9,212 clean coins, 2,304 variants). Buy-everything: -$3.36/trade. Best: buyers>=2x sellers (5 min) + liquidity>=$5k, exit 3x / -30% / 60 min: design +$0.98/trade (n=54), holdout +$5.58/trade (n=24). Holdout too small; next = run it as a live paper arm.
+
+## Go-live cost plan (only after a strategy wins on paper)
+- Helius Business $499/mo (mainnet LaserStream gRPC), VPS near validators ~$20-100/mo (estimate), priority fees/Jito tips per trade (0.0001-0.001 SOL normal, 0.01+ SOL competitive). ~$520-600/mo fixed. Separate bot-only wallet, small balance, key as server secret; Micah decides and sets it up.
