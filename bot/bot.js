@@ -20,6 +20,7 @@ const SCHEMA = [
 const SNIPE_COSTS = { buy_slip: 0.15, sell_slip: 0.12, fee_each_side: 0.0225, priority_usd_each_side: 1.0, fail_prob: 0.4, sell_retry_prob: 0.25 };
 const ARMS = {
   safe: { id: "safe", label: "Safe bot", p: "", L: LIMITS, accept: (cv) => cv === "CANDIDATE", half: false },
+  lab1: { id: "lab1", label: "Lab bot", p: "l_", lab: true, L: { ...LIMITS, tp_mult: 3, sl_mult: 0.7, timeout_min: 60, max_signal_age_min: 3 }, accept: (cv) => cv === "LAB", half: false },
   snipe: { id: "snipe", label: "Snipe bot", p: "s_", snipe: true, C: SNIPE_COSTS, L: { ...LIMITS, size_usd: 10, max_open: 5, max_entries_per_day: 40, tp_mult: 1.5, sl_mult: 0.6, timeout_min: 5, max_signal_age_min: 2 }, accept: (cv) => cv === "SNIPE", half: false },
   risky: { id: "risky", label: "Risky bot", p: "b_", L: { ...LIMITS, tp_mult: 2, sl_mult: 0.4, timeout_min: 60, runner_mult: 5 }, accept: (cv, v, opp) => (v === "NO RED FLAGS" || v === "CAREFUL") && opp !== "FAIL", half: true },
 };
@@ -105,7 +106,8 @@ async function tick(env, A) {
   if (st.day_pnl + Math.min(0, unreal) <= -LIMITS.daily_loss_stop_usd && st.paused_reason !== "daily_loss") { st.paused_reason = "daily_loss"; await push(`${A.label} paused for today`, `Hit the -$${LIMITS.daily_loss_stop_usd} daily loss stop. It restarts at midnight UTC.`); }
 
   // 2) New signals from RR1 decisions (read-only), with RR2 pre-decision snapshot
-  const decs = (A.snipe ? await env.RR1.prepare("SELECT mint, seen_ms AS decision_ms FROM seen WHERE seen_ms > ? ORDER BY seen_ms LIMIT 30").bind(now - LIMITS.max_signal_age_min * 6e4).all()
+  const decs = (A.lab ? await env.RR1.prepare("SELECT o.mint, o.t_ms AS decision_ms, o.b5, o.s5, o.liq FROM obs o WHERE o.k = 1 AND o.t_ms > ? ORDER BY o.t_ms LIMIT 30").bind(now - LIMITS.max_signal_age_min * 6e4).all()
+    : A.snipe ? await env.RR1.prepare("SELECT mint, seen_ms AS decision_ms FROM seen WHERE seen_ms > ? ORDER BY seen_ms LIMIT 30").bind(now - LIMITS.max_signal_age_min * 6e4).all()
     : await env.RR1.prepare("SELECT mint, decision_ms, rc, pair FROM decisions WHERE decision_ms > ? ORDER BY decision_ms LIMIT 15").bind(st.cursor - 30000).all()).results;
   const seenSet = new Set(st.recent || []);
   const held = new Set((await db.prepare("SELECT mint FROM pos").all()).results.map(r => r.mint));
@@ -116,7 +118,8 @@ async function tick(env, A) {
     if (now - d.decision_ms > LIMITS.max_signal_age_min * 6e4 || held.has(d.mint)) { seenSet.add(d.mint); st.signals_today++; continue; }
     if (!A.snipe) { seenSet.add(d.mint); st.signals_today++; }
     let cv = null, rv = null, op = null;
-    if (A.snipe) cv = "SNIPE"; else try {
+    if (A.lab) cv = (d.liq || 0) >= 5000 && (d.b5 || 0) >= 2 * Math.max(d.s5 || 0, 1) ? "LAB" : "SKIP";
+    else if (A.snipe) cv = "SNIPE"; else try {
       const rc = d.rc && d.rc !== "null" ? JSON.parse(d.rc) : null, pd = d.pair ? JSON.parse(d.pair) : null;
       const sn = await env.RR2.prepare("SELECT t_ms, pair FROM snaps WHERE mint=? ORDER BY t_ms DESC").bind(d.mint).first();
       const pa = sn?.pair ? JSON.parse(sn.pair) : null;
