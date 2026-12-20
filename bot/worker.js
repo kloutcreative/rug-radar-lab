@@ -199,15 +199,16 @@ async function tick(env, A) {
   if (st.day_pnl + Math.min(0, unreal) <= -LIMITS.daily_loss_stop_usd && st.paused_reason !== "daily_loss") { st.paused_reason = "daily_loss"; await push(`${A.label} paused for today`, `Hit the -$${LIMITS.daily_loss_stop_usd} daily loss stop. It restarts at midnight UTC.`); }
 
   // 2) New signals from RR1 decisions (read-only), with RR2 pre-decision snapshot
-  const decs = (A.snipe ? await env.RR1.prepare("SELECT mint, seen_ms AS decision_ms FROM seen WHERE seen_ms > ? ORDER BY seen_ms LIMIT 15").bind(st.cursor - 30000).all()
+  const decs = (A.snipe ? await env.RR1.prepare("SELECT mint, seen_ms AS decision_ms FROM seen WHERE seen_ms > ? ORDER BY seen_ms LIMIT 30").bind(now - LIMITS.max_signal_age_min * 6e4).all()
     : await env.RR1.prepare("SELECT mint, decision_ms, rc, pair FROM decisions WHERE decision_ms > ? ORDER BY decision_ms LIMIT 15").bind(st.cursor - 30000).all()).results;
   const seenSet = new Set(st.recent || []);
   const held = new Set((await db.prepare("SELECT mint FROM pos").all()).results.map(r => r.mint));
   let nOpen = held.size;
   for (const d of decs) {
     st.cursor = Math.max(st.cursor, d.decision_ms);
-    if (seenSet.has(d.mint)) continue; seenSet.add(d.mint); st.signals_today++;
-    if (now - d.decision_ms > LIMITS.max_signal_age_min * 6e4 || held.has(d.mint)) continue;
+    if (seenSet.has(d.mint)) continue;
+    if (now - d.decision_ms > LIMITS.max_signal_age_min * 6e4 || held.has(d.mint)) { seenSet.add(d.mint); st.signals_today++; continue; }
+    if (!A.snipe) { seenSet.add(d.mint); st.signals_today++; }
     let cv = null, rv = null, op = null;
     if (A.snipe) cv = "SNIPE"; else try {
       const rc = d.rc && d.rc !== "null" ? JSON.parse(d.rc) : null, pd = d.pair ? JSON.parse(d.pair) : null;
@@ -221,6 +222,7 @@ async function tick(env, A) {
     if (nOpen >= LIMITS.max_open || st.day_entries >= LIMITS.max_entries_per_day || st.cash < LIMITS.size_usd + COSTS.priority_usd_each_side) continue;
     let live = null; try { live = (await prices([d.mint]))[d.mint]; } catch (e) {}
     const lp = live?.priceUsd ? Number(live.priceUsd) : null; if (!lp) continue;
+    if (A.snipe) { seenSet.add(d.mint); st.signals_today++; }
     const sym = live.baseToken?.symbol || d.mint.slice(0, 4);
     const b = ex.buy(d.mint, lp, LIMITS.size_usd);
     st.day_entries++; st.cash -= b.cost; st.fees += COSTS.priority_usd_each_side;
