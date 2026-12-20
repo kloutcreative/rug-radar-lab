@@ -1,0 +1,23 @@
+name = "px1-bot"
+main = "px1.min.js"
+compatibility_date = "2025-01-01"
+account_id = "30f1c907df957202956c661fd36da09f"
+keep_vars = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "px1"
+database_id = "3d97a235-a863-4868-9898-451b6ee28f45"
+
+[[d1_databases]]
+binding = "RR1"
+database_name = "rr1"
+database_id = "9d6b23d4-1e11-4cca-90ac-2b97bdbf0842"
+
+[[d1_databases]]
+binding = "RR2"
+database_name = "rr2"
+database_id = "eb7c98d3-6ea7-4823-81b7-ced4c5f65f7b"
