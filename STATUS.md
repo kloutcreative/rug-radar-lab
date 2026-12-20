@@ -23,7 +23,7 @@ Added 2026-12-19: Marcell, Goyim, decu, Tom (best-fit swing traders per research
 NOT tracked: Cupsey. Address 2fg5QD...rx6f is unverified (only uwuu.ai links it to him). DiLBRo3f... is his drained wallet; never use.
 
 ## Open work
-0. NEXT (after Micah's 11:10 PM CT reset): daily improvement loop as a scheduled task (lab/replay_lab.py -> new paper arm if it wins on holdout -> log + ntfy).
+0. DONE 12-19: daily loop = .github/workflows/lab.yml (6 AM CT). lab/loop.py grid-searches 4,800 rules, promotes to lab/champion.json only if it beats the Champion on holdout (n>=30, profit, +$0.50/trade). Champion arm in px1 is built from champion.json (bot/build.py). Log: lab/experiments.md. Runs on GitHub, no Claude usage.
 1. Copy-trade paper bot (4th arm): copy wallet buys after a delay, sell when wallet sells, every buy through the rug filter.
 2. Speed up ct1: it polls half the wallets per minute, so copy delay is 27-166 s. Fix: poll all wallets each tick, repeat inside the tick.
 3. PumpSwap new-pool shadow test (graduations go to PumpSwap, program pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA, not Raydium). Paper only, rug filter first.

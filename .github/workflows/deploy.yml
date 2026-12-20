@@ -4,7 +4,7 @@ name: deploy
 on:
   push:
     branches: [main]
-    paths: ["bot/**", "web/**"]
+    paths: ["bot/**", "web/**", "lab/champion.json"]
   workflow_dispatch:
 jobs:
   deploy:
@@ -15,6 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         if: env.HAS_TOKEN == 'true'
         with: { node-version: 20 }
+      - name: Build
+        if: env.HAS_TOKEN == 'true'
+        run: python3 bot/build.py
       - name: Bot
         if: env.HAS_TOKEN == 'true'
         working-directory: bot

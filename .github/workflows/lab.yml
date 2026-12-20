@@ -1,0 +1,26 @@
+name: lab-loop
+# Daily self-improvement loop (paper only). Tests rules on recorded coins, promotes a new
+# Champion only when it beats the current one on held-out coins, then redeploys.
+on:
+  schedule: [{ cron: "7 12 * * *" }]   # ~6 AM Central
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install httpx
+      - id: lab
+        run: python lab/loop.py
+      - name: Save log (and champion if promoted)
+        run: |
+          git config user.name "rug-radar-lab"; git config user.email "lab@users.noreply.github.com"
+          git add lab/experiments.md lab/champion.json
+          git commit -m "lab: daily run" || exit 0
+          git pull --rebase && git push
+      - if: steps.lab.outputs.promoted == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run deploy.yml --ref main
