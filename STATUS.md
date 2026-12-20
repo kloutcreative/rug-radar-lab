@@ -1,0 +1,38 @@
+# Rug Radar STATUS (read first, update after every change)
+
+Last updated: 2026-12-19 19:30 CT
+
+## Hard rules
+- Paper trading only. No real-money execution, no signing, no wallet keys or seed phrases. Real money is Micah's separate decision after Dec 31.
+- Secrets stay server-side (Cloudflare secrets). Never type or store API keys.
+- No third-party Solana bot repos from GitHub (known key-stealing malware, e.g. zldp2002/solana-pumpfun-bot, audiofilter/pumpfun-pumpswap-sniper-copy-trading-bot). Official tools only: Helius, DexScreener, Jupiter quote API.
+- Do not touch RR1-CF / RR2 preregistered rules. Grading runs by itself Dec 24 + Dec 31.
+- Skip funnel prompts (Signal Desk / aidesk.trade, grokbots.trade, @0xAlbus).
+- Spend no money without Micah's OK. Workers Paid ($5/mo) is already on.
+
+## What is live
+- Site: https://rug-radar-6vf.pages.dev (Cloudflare Pages, direct upload)
+- px1-bot worker (cron every minute): 3 paper arms, Safe / Risky / Snipe. Code: bot/bot.js + bot/core.js -> bot/px1.min.js. Deploy = paste px1.min.js into the dashboard editor.
+- ct1-collector worker: tracks 14 wallets, simulates a fake $5 copy per trade. Endpoints: /status /wallets (GET, POST to add) /trades?wallet=
+- rr1-collector, rr2-collector, D1 dbs: rr1, rr2, ct1, px1
+- Alerts: ntfy topic rugradar-micah-7f3k9q2x
+
+## Wallet watch list (ct1)
+Seed: slingoor, Wugi, Sheep, Hermes, Killua, Latuche, Orange, Idontpaytaxes, clukz, Nyhrox
+Added 2026-12-19: Marcell, Goyim, decu, Tom (best-fit swing traders per research)
+NOT tracked: Cupsey. Address 2fg5QD...rx6f is unverified (only uwuu.ai links it to him). DiLBRo3f... is his drained wallet; never use.
+
+## Open work
+1. Copy-trade paper bot (4th arm): copy wallet buys after a delay, sell when wallet sells, every buy through the rug filter.
+2. Speed up ct1: it polls half the wallets per minute, so copy delay is 27-166 s. Fix: poll all wallets each tick, repeat inside the tick.
+3. PumpSwap new-pool shadow test (graduations go to PumpSwap, program pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA, not Raydium). Paper only, rug filter first.
+4. Snipe arm uses the RR1 "seen" feed, so it does not watch PumpSwap pools yet.
+
+## Known issues / caveats
+- Snipe test is slower than real snipers (seconds vs our tens of seconds). It tests buy-everything-instantly, not same-block sniping.
+- Costs are harsh on purpose (snipe: 15% buy slip, 40% failed buys, $1 tip per side).
+- One bad-price coin inflated some strategy totals earlier.
+- Live executor is unimplemented and off.
+
+## Results snapshot (2026-12-19)
+Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just started.
