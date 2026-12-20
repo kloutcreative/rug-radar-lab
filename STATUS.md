@@ -12,7 +12,7 @@ Last updated: 2026-12-19 19:30 CT
 
 ## What is live
 - Site: https://rug-radar-6vf.pages.dev (Cloudflare Pages, direct upload)
-- px1-bot worker (cron every minute): 3 paper arms, Safe / Risky / Snipe. Code: bot/bot.js + bot/core.js -> bot/px1.min.js. Deploy = paste px1.min.js into the dashboard editor.
+- px1-bot worker (cron every minute): 3 paper arms, Safe / Risky / Snipe. Code: bot/bot.js + bot/core.js -> bot/px1.min.js. Deploy = push changes to bot/ or web/ on main; GitHub Actions (deploy.yml, secret CLOUDFLARE_API_TOKEN) deploys px1-bot + site. No more dashboard pasting.
 - ct1-collector worker: tracks 14 wallets, simulates a fake $5 copy per trade. Endpoints: /status /wallets (GET, POST to add) /trades?wallet=
 - rr1-collector, rr2-collector, D1 dbs: rr1, rr2, ct1, px1
 - Alerts: ntfy topic rugradar-micah-7f3k9q2x
@@ -23,6 +23,7 @@ Added 2026-12-19: Marcell, Goyim, decu, Tom (best-fit swing traders per research
 NOT tracked: Cupsey. Address 2fg5QD...rx6f is unverified (only uwuu.ai links it to him). DiLBRo3f... is his drained wallet; never use.
 
 ## Open work
+0. NEXT (after Micah's 11:10 PM CT reset): daily improvement loop as a scheduled task (lab/replay_lab.py -> new paper arm if it wins on holdout -> log + ntfy).
 1. Copy-trade paper bot (4th arm): copy wallet buys after a delay, sell when wallet sells, every buy through the rug filter.
 2. Speed up ct1: it polls half the wallets per minute, so copy delay is 27-166 s. Fix: poll all wallets each tick, repeat inside the tick.
 3. PumpSwap new-pool shadow test (graduations go to PumpSwap, program pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA, not Raydium). Paper only, rug filter first.
