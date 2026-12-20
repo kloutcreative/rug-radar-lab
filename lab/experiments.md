@@ -8,3 +8,10 @@
 - Live: Champion: $200.00, 0 trades, 0 wins
 - Live: Lab bot: $193.51, 3 trades, 1 wins
 - Live: Safe bot: $205.92, 3 trades, 2 wins
+
+## 2026-12-20 17:09 UTC
+- BLIND WINDOW: only coins before Dec 17 are used until the Dec 31 grade. Coins: 142 (85 design / 35 holdout / 22 fresh). Rules tried: 4800.
+- Champion v1 on holdout: +0.00/trade over 0.
+- Challenger {'b5': 0, 'ratio': 0, 'liq': 0} tp1.3 sl0.5 15m: design -2.62 (n=85), holdout -2.74 (n=35).
+- Checks: holdout n=35 (need 50), luck test low=-3.45 (need >0), double costs -4.91 (need >0), fresh -2.59 n=22 (need >0, n>=15), cooldown ok.
+- No promotion: a new Champion must pass every check above and beat the current one by $0.50/trade.
