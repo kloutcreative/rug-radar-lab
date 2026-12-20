@@ -34,5 +34,11 @@ NOT tracked: Cupsey. Address 2fg5QD...rx6f is unverified (only uwuu.ai links it 
 - One bad-price coin inflated some strategy totals earlier.
 - Live executor is unimplemented and off.
 
+## Findings (Opus review, 2026-12-19)
+- Risky arm 0/30 wins was NOT a bug: 17 of 30 coins had no trades after entry (price frozen, exit = entry minus costs). The RR1 decision feed mostly hands us coins that are already dying.
+- Risky arm data was archived/reset on 12-20 UTC by another chat (tables archive_b_*_20261219). Say so in STATUS when you reset anything.
+- ct1 backlog bug: busy wallets return 100 new signatures (overflow), are processed oldest-first 6 per tick, so they fall behind. Copy bot needs newest-first and skip buys older than ~2 min.
+- Copier capture 14% -> ~3% is sourced (arXiv 2601.08641, docs/research/02_wallet_copy.md).
+
 ## Results snapshot (2026-12-19)
 Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just started.
