@@ -4,7 +4,8 @@
 2. Grid-search rules on the older 60% (design), judge the best on the newest 40% (holdout).
 3. Promote the challenger to Champion only if it clearly beats the current Champion on the holdout.
    Guardrails: holdout n >= 30, positive average after costs, beats champion by >= $0.50/trade.
-4. Log to lab/experiments.md and ping ntfy. A promotion edits lab/champion.json; the workflow then deploys.
+4. Log to lab/experiments.md and ping ntfy. AUTO_PROMOTE is off (Micah, 2026-12-22): a rule that passes is
+   only logged as a candidate. Nothing edits lab/champion.json or deploys without Micah's OK.
 """
 import datetime, itertools, json, os, sys
 
@@ -20,6 +21,7 @@ NTFY = "https://ntfy.sh/rugradar-micah-7f3k9q2x"
 MIN_HOLD, MIN_FRESH, MARGIN = 50, 15, 0.50
 BLIND_START = 1797465600000          # 2026-12-17 00:00 UTC: RR1/RR2 pre-registered test window
 BLIND_LIFT = datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc)  # after the Dec 31 grade
+AUTO_PROMOTE = False                 # Micah approves every new Champion by hand (2026-12-22)
 COOLDOWN_DAYS = 7                    # at most one new Champion per week
 
 
@@ -115,10 +117,13 @@ def main():
                 and h2per > 0 and len(fr) >= MIN_FRESH and frper > 0 and cool):
             new = dict(c, v=champ["v"] + 1, since=str(datetime.date.today()),
                        why=f"holdout {h['per']:+.2f}/trade n={h['n']} vs champion {ch_hold['per']:+.2f}")
-            if "--dry" not in sys.argv:
+            if AUTO_PROMOTE and "--dry" not in sys.argv:
                 json.dump(new, open(os.path.join(HERE, "champion.json"), "w"))
-            msg.append(f"PROMOTED to Champion v{new['v']}. New paper bot starts fresh.")
-            promoted = True
+                msg.append(f"PROMOTED to Champion v{new['v']}. New paper bot starts fresh.")
+                promoted = True
+            else:
+                msg.append(f"CANDIDATE, not promoted: {json.dumps(new)}. {tried} rules were tried and this check does not "
+                           "correct for that, so treat it as a lead. Needs an independent check and Micah's OK.")
         else:
             msg.append("No promotion: a new Champion must pass every check above and beat the current one by $0.50/trade.")
     if not gated:
