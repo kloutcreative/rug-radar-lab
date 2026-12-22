@@ -1,28 +1,28 @@
 {
- "tokens_decided": 22058,
- "eligible": 153,
+ "tokens_decided": 23924,
+ "eligible": 181,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 3802,
-  "no D price": 5174,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 7507,
-  "rr-2.0 UNVERIFIED": 5179,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 118,
-  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 83,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 12,
-  "opportunity UNVERIFIED: fewer than 8 trades in window": 11,
-  "opportunity UNVERIFIED: fewer than 10 buys": 4,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 4156,
+  "no D price": 5576,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 8320,
+  "rr-2.0 UNVERIFIED": 5403,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 143,
+  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 99,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 13,
+  "opportunity UNVERIFIED: fewer than 8 trades in window": 13,
+  "opportunity UNVERIFIED: fewer than 10 buys": 5,
   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 1,
   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 13,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window; missing txns or market cap": 1,
-  "window_open": 186
+  "window_open": 216
  },
  "combined_verdicts": {
-  "UNVERIFIED": 14187,
-  "AVOID": 7803,
-  "WATCH": 59,
-  "CANDIDATE": 9
+  "UNVERIFIED": 15308,
+  "AVOID": 8538,
+  "WATCH": 68,
+  "CANDIDATE": 10
  },
  "period": "evaluation",
- "updated_utc": "2026-12-21T15:49:39Z",
+ "updated_utc": "2026-12-22T00:50:29Z",
  "note": "Counts only. No performance until the checkpoint."
 }
