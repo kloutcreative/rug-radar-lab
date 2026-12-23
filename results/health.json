@@ -1,28 +1,29 @@
 {
- "tokens_decided": 28832,
- "eligible": 382,
+ "tokens_decided": 30392,
+ "eligible": 404,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 5149,
-  "no D price": 6630,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 10013,
-  "rr-2.0 UNVERIFIED": 6062,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 326,
-  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 189,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 5487,
+  "no D price": 6920,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 10607,
+  "rr-2.0 UNVERIFIED": 6346,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 341,
+  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 201,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 18,
-  "opportunity UNVERIFIED: fewer than 8 trades in window": 36,
-  "opportunity UNVERIFIED: fewer than 10 buys": 9,
+  "opportunity UNVERIFIED: fewer than 8 trades in window": 39,
+  "opportunity UNVERIFIED: fewer than 10 buys": 10,
   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 1,
   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 14,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window; missing txns or market cap": 3,
-  "window_open": 234
+  "opportunity UNVERIFIED: fewer than 8 trades in window; missing txns or market cap": 1,
+  "window_open": 222
  },
  "combined_verdicts": {
-  "UNVERIFIED": 18227,
-  "AVOID": 10426,
-  "WATCH": 149,
-  "CANDIDATE": 30
+  "UNVERIFIED": 19208,
+  "AVOID": 10993,
+  "WATCH": 160,
+  "CANDIDATE": 31
  },
  "period": "evaluation",
- "updated_utc": "2026-12-22T23:20:57Z",
+ "updated_utc": "2026-12-23T06:18:14Z",
  "note": "Counts only. No performance until the checkpoint."
 }
