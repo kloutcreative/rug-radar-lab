@@ -1,0 +1,29 @@
+name: cash-check
+# Second grader (cash_check.py): limits every sale to what the pool could pay. Never touches grade.py or rr2 rules.
+on:
+  schedule:
+    - cron: "40 15 31 12 *"    # Dec 31 9:40 AM Houston, after the original grade
+    - cron: "40 21 31 12 *"    # backup the same afternoon
+    - cron: "40 15 1 1 *"      # backup the next day
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: grade
+jobs:
+  cash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install httpx pytest
+      - run: python -m pytest -q rr2/tests/test_cash_check.py
+      - run: python cash_check.py evaluation
+      - run: python cash_check.py validation
+      - name: Save results
+        run: |
+          git config user.name "rug-radar-grader"
+          git config user.email "grader@users.noreply.github.com"
+          git add results/cash_check_*.json
+          git diff --cached --quiet || (git commit -m "cash check: $(date -u +%F)" && git pull --rebase && git push)

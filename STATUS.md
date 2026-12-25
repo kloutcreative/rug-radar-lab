@@ -54,3 +54,5 @@ Safe $205.92 (3 trades, 2 wins) / Risky $48.78 (30 trades, 0 wins) / Snipe just 
 
 ## Go-live cost plan (only after a strategy wins on paper)
 - Helius Business $499/mo (mainnet LaserStream gRPC), VPS near validators ~$20-100/mo (estimate), priority fees/Jito tips per trade (0.0001-0.001 SOL normal, 0.01+ SOL competitive). ~$520-600/mo fixed. Separate bot-only wallet, small balance, key as server secret; Micah decides and sets it up.
+
+- 2026-12-24 CASH CHECK (Micah's OK): the original RR2 grader sells at the last shown price without checking the pool. Its $95,505 "win" was a rug pull (pool $20,995 -> $7.06). cash_check.py is a second grader that caps each sale at the pool's cash. Week 1 COMBINED: +$95,530 original, -$49.85 cashable (-$14.75 on coins with $1k+ liquidity at the buy). Runs Dec 31 after the original (.github/workflows/cash_check.yml). Nothing in rr2/ rules or grade.py changed. Rules were fixed before week 2 was viewed. Treat big numbers in evaluation.json / validation.json as unverified until cash_check agrees.
