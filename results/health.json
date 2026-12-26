@@ -1,29 +1,30 @@
 {
- "tokens_decided": 12162,
- "eligible": 439,
+ "tokens_decided": 13854,
+ "eligible": 500,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 1836,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 4090,
-  "no D price": 3087,
-  "rr-2.0 UNVERIFIED": 2106,
-  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 229,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 310,
-  "opportunity UNVERIFIED: fewer than 8 trades in window": 40,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 14,
-  "opportunity UNVERIFIED: fewer than 10 buys": 3,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 2013,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 4604,
+  "no D price": 3789,
+  "rr-2.0 UNVERIFIED": 2289,
+  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 257,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 329,
+  "opportunity UNVERIFIED: fewer than 8 trades in window": 43,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 15,
+  "opportunity UNVERIFIED: fewer than 10 buys": 4,
   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 2,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window; missing txns or market cap": 4,
   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 1,
-  "opportunity UNVERIFIED: fewer than 8 trades in window; missing txns or market cap": 1,
-  "window_open": 232
+  "opportunity UNVERIFIED: fewer than 8 trades in window; missing txns or market cap": 2,
+  "opportunity UNVERIFIED: missing txns or market cap": 2,
+  "window_open": 248
  },
  "combined_verdicts": {
-  "UNVERIFIED": 7768,
-  "AVOID": 4203,
-  "WATCH": 175,
-  "CANDIDATE": 16
+  "UNVERIFIED": 8769,
+  "AVOID": 4859,
+  "WATCH": 203,
+  "CANDIDATE": 23
  },
  "period": "validation",
- "updated_utc": "2026-12-26T06:16:11Z",
+ "updated_utc": "2026-12-26T13:29:01Z",
  "note": "Counts only. No performance until the checkpoint."
 }
