@@ -1,30 +1,30 @@
 {
- "tokens_decided": 23292,
- "eligible": 740,
+ "tokens_decided": 26868,
+ "eligible": 853,
  "exclusions": {
-  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 3742,
-  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 8607,
-  "no D price": 5698,
-  "rr-2.0 UNVERIFIED": 3565,
-  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 353,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 484,
-  "opportunity UNVERIFIED: fewer than 8 trades in window": 54,
-  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 23,
-  "opportunity UNVERIFIED: fewer than 10 buys": 13,
+  "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 4450,
+  "opportunity UNVERIFIED: no fresh pre-decision snapshot": 9906,
+  "no D price": 6668,
+  "rr-2.0 UNVERIFIED": 3904,
+  "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 404,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 561,
+  "opportunity UNVERIFIED: fewer than 8 trades in window": 60,
+  "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 28,
+  "opportunity UNVERIFIED: fewer than 10 buys": 21,
   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 2,
   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window; missing txns or market cap": 5,
   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 2,
   "opportunity UNVERIFIED: fewer than 8 trades in window; missing txns or market cap": 2,
   "opportunity UNVERIFIED: missing txns or market cap": 2,
-  "window_open": 258
+  "window_open": 222
  },
  "combined_verdicts": {
-  "UNVERIFIED": 14488,
-  "AVOID": 8471,
-  "WATCH": 294,
-  "CANDIDATE": 39
+  "UNVERIFIED": 16679,
+  "AVOID": 9808,
+  "WATCH": 333,
+  "CANDIDATE": 48
  },
  "period": "validation",
- "updated_utc": "2026-12-28T06:59:40Z",
+ "updated_utc": "2026-12-28T22:45:47Z",
  "note": "Counts only. No performance until the checkpoint."
 }
