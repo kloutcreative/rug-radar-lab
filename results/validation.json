@@ -1,0 +1,1193 @@
+{
+ "period": "validation",
+ "graded_utc": "2026-12-31T06:57:41Z",
+ "label": "SIMULATED / paper only",
+ "coins_scored": 38082,
+ "eligible": 1066,
+ "rug_check": {
+  "verdict": "NO CLEAR EDGE",
+  "per_coin_edge_usd": 116090.6777,
+  "ci95": [
+   -5.231,
+   380392.4
+  ],
+  "bad_coins_avoided_pct": 64.3,
+  "runners_missed_pct": 39.3,
+  "confirmed": "STILL NO EDGE"
+ },
+ "buy_check": {
+  "verdict": "NO CLEAR EDGE",
+  "per_coin_edge_usd": -116137.5217,
+  "ci95": [
+   -380443.448,
+   0.194
+  ],
+  "confirmed": "STILL NO EDGE"
+ },
+ "strategies": {
+  "CONTROL": {
+   "n": 599,
+   "win_rate": 0.075,
+   "mean_net": 71.015,
+   "total_net": 50988.58,
+   "bankroll_return_pct": 101977.2,
+   "max_drawdown_pct": 53.8,
+   "mean_ci95": [
+    1.156,
+    228.47
+   ],
+   "label": "PROMISING"
+  },
+  "AVOID_ONLY": {
+   "n": 358,
+   "win_rate": 0.096,
+   "mean_net": 283303.549,
+   "total_net": 123803651.0,
+   "bankroll_return_pct": 247607302.0,
+   "max_drawdown_pct": 7.6,
+   "mean_ci95": [
+    0.668,
+    921257.59
+   ],
+   "label": "PROMISING"
+  },
+  "COMBINED": {
+   "n": 54,
+   "win_rate": 0.441,
+   "mean_net": 17.846,
+   "total_net": 1052.91,
+   "bankroll_return_pct": 2105.8,
+   "max_drawdown_pct": 7.1,
+   "mean_ci95": [
+    -0.909,
+    44.885
+   ],
+   "label": "INCONCLUSIVE"
+  }
+ },
+ "stress_test": {
+  "rug_check": "NO CLEAR EDGE",
+  "buy_check": "NO CLEAR EDGE"
+ },
+ "full": {
+  "experiment": "RR2-CF",
+  "label": "SIMULATED",
+  "period": "validation",
+  "stress": false,
+  "tokens_decided": 38082,
+  "eligible": 1066,
+  "exclusions": {
+   "opportunity UNVERIFIED: fewer than 10 buys; no fresh pre-decision snapshot": 6166,
+   "opportunity UNVERIFIED: no fresh pre-decision snapshot": 13421,
+   "no D price": 11147,
+   "rr-2.0 UNVERIFIED": 4966,
+   "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window": 481,
+   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 5 trades in window; fewer than 8 trades in window": 672,
+   "opportunity UNVERIFIED: fewer than 8 trades in window": 73,
+   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window": 37,
+   "opportunity UNVERIFIED: fewer than 10 buys": 28,
+   "opportunity UNVERIFIED: no RugCheck holder count; no fresh pre-decision snapshot": 9,
+   "opportunity UNVERIFIED: fewer than 10 buys; fewer than 8 trades in window; missing txns or market cap": 6,
+   "opportunity UNVERIFIED: missing txns; missing txns or market cap": 2,
+   "opportunity UNVERIFIED: fewer than 8 trades in window; missing txns or market cap": 3,
+   "opportunity UNVERIFIED: missing txns or market cap": 3,
+   "opportunity UNVERIFIED: fewer than 5 trades in window; fewer than 8 trades in window; no RugCheck holder count": 2
+  },
+  "combined_verdicts": {
+   "UNVERIFIED": 23672,
+   "AVOID": 13929,
+   "WATCH": 422,
+   "CANDIDATE": 59
+  },
+  "outcomes": {
+   "ALIVE": 26223,
+   "UNRESOLVED": 11147,
+   "COLLAPSE_90": 712
+  },
+  "arms": {
+   "CONTROL|X1_quick": {
+    "n": 599,
+    "attempts": 718,
+    "eligible": 1066,
+    "acceptance_rate": 0.674,
+    "capacity_skips": 348,
+    "win_rate": 0.075,
+    "mean_net": 71.015,
+    "median_net": -0.603,
+    "total_net": 50988.58,
+    "per_eligible_opportunity": 47.8317,
+    "bankroll_return_pct": 101977.2,
+    "max_drawdown_pct": 53.8,
+    "profit_factor": 106.5,
+    "avg_win": 953.183,
+    "avg_loss": -0.728,
+    "worst": -5.05,
+    "longest_losing_streak": 43,
+    "costs_usd": 35.9,
+    "failed_tx_rate": 0.166,
+    "top_winner_share": 0.97,
+    "total_without_top1/3/5": [
+     3320.78,
+     977.14,
+     -79.95
+    ],
+    "mean_ci95": [
+     1.156,
+     228.47
+    ],
+    "label": "PROMISING"
+   },
+   "AVOID_ONLY|X1_quick": {
+    "n": 358,
+    "attempts": 437,
+    "eligible": 1066,
+    "acceptance_rate": 0.41,
+    "capacity_skips": 44,
+    "win_rate": 0.096,
+    "mean_net": 283303.549,
+    "median_net": -0.603,
+    "total_net": 123803651.0,
+    "per_eligible_opportunity": 116138.5094,
+    "bankroll_return_pct": 247607302.0,
+    "max_drawdown_pct": 7.6,
+    "profit_factor": 408170.37,
+    "avg_win": 2947713.198,
+    "avg_loss": -0.768,
+    "worst": -5.05,
+    "longest_losing_streak": 47,
+    "costs_usd": 21.85,
+    "failed_tx_rate": 0.181,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     48530.93,
+     286.59,
+     -226.86
+    ],
+    "mean_ci95": [
+     0.668,
+     921257.59
+    ],
+    "label": "PROMISING"
+   },
+   "MOMENTUM_ONLY|X1_quick": {
+    "n": 495,
+    "attempts": 583,
+    "eligible": 1066,
+    "acceptance_rate": 0.547,
+    "capacity_skips": 149,
+    "win_rate": 0.101,
+    "mean_net": 212360.448,
+    "median_net": -0.603,
+    "total_net": 123806141.39,
+    "per_eligible_opportunity": 116140.8456,
+    "bankroll_return_pct": 247612282.8,
+    "max_drawdown_pct": 26.1,
+    "profit_factor": 292564.74,
+    "avg_win": 2098416.349,
+    "avg_loss": -0.808,
+    "worst": -5.05,
+    "longest_losing_streak": 27,
+    "costs_usd": 29.15,
+    "failed_tx_rate": 0.151,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     51021.31,
+     1586.4,
+     458.85
+    ],
+    "mean_ci95": [
+     2.72,
+     682655.488
+    ],
+    "label": "PROMISING"
+   },
+   "EFF_ONLY|X1_quick": {
+    "n": 77,
+    "attempts": 96,
+    "eligible": 1066,
+    "acceptance_rate": 0.09,
+    "capacity_skips": 23,
+    "win_rate": 0.062,
+    "mean_net": -0.493,
+    "median_net": -0.603,
+    "total_net": -47.32,
+    "per_eligible_opportunity": -0.0444,
+    "bankroll_return_pct": -94.6,
+    "max_drawdown_pct": 94.6,
+    "profit_factor": 0.23,
+    "avg_win": 2.33,
+    "avg_loss": -0.681,
+    "worst": -5.05,
+    "longest_losing_streak": 47,
+    "costs_usd": 4.8,
+    "failed_tx_rate": 0.198,
+    "top_winner_share": 0.85,
+    "total_without_top1/3/5": [
+     -51.83,
+     -59.18,
+     -61.14
+    ],
+    "mean_ci95": [
+     -0.726,
+     -0.277
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "PRES_ONLY|X1_quick": {
+    "n": 272,
+    "attempts": 311,
+    "eligible": 1066,
+    "acceptance_rate": 0.292,
+    "capacity_skips": 8,
+    "win_rate": 0.186,
+    "mean_net": 398088.548,
+    "median_net": -0.603,
+    "total_net": 123805538.54,
+    "per_eligible_opportunity": 116140.2801,
+    "bankroll_return_pct": 247611077.1,
+    "max_drawdown_pct": 11.2,
+    "profit_factor": 521036.84,
+    "avg_win": 2134582.348,
+    "avg_loss": -0.939,
+    "worst": -5.05,
+    "longest_losing_streak": 14,
+    "costs_usd": 15.55,
+    "failed_tx_rate": 0.125,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     50418.47,
+     983.55,
+     -99.05
+    ],
+    "mean_ci95": [
+     3.108,
+     1279497.743
+    ],
+    "label": "PROMISING"
+   },
+   "BREADTH_ONLY|X1_quick": {
+    "n": 271,
+    "attempts": 324,
+    "eligible": 1066,
+    "acceptance_rate": 0.304,
+    "capacity_skips": 14,
+    "win_rate": 0.179,
+    "mean_net": 1085214.069,
+    "median_net": -0.603,
+    "total_net": 351609358.2,
+    "per_eligible_opportunity": 329839.9233,
+    "bankroll_return_pct": 703218716.4,
+    "max_drawdown_pct": 2.6,
+    "profit_factor": 1402663.85,
+    "avg_win": 6062234.636,
+    "avg_loss": -0.942,
+    "worst": -5.05,
+    "longest_losing_streak": 20,
+    "costs_usd": 16.2,
+    "failed_tx_rate": 0.164,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     123803739.28,
+     951.4,
+     -131.2
+    ],
+    "mean_ci95": [
+     3.08,
+     2863491.644
+    ],
+    "label": "PROMISING"
+   },
+   "OPPORTUNITY_ONLY|X1_quick": {
+    "n": 91,
+    "attempts": 102,
+    "eligible": 1066,
+    "acceptance_rate": 0.096,
+    "capacity_skips": 0,
+    "win_rate": 0.324,
+    "mean_net": 10.095,
+    "median_net": -0.603,
+    "total_net": 1029.65,
+    "per_eligible_opportunity": 0.9659,
+    "bankroll_return_pct": 2059.3,
+    "max_drawdown_pct": 10.8,
+    "profit_factor": 10.85,
+    "avg_win": 34.369,
+    "avg_loss": -1.515,
+    "worst": -5.05,
+    "longest_losing_streak": 10,
+    "costs_usd": 5.1,
+    "failed_tx_rate": 0.108,
+    "top_winner_share": 0.96,
+    "total_without_top1/3/5": [
+     453.12,
+     -57.46,
+     -65.7
+    ],
+    "mean_ci95": [
+     -0.755,
+     25.624
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "COMBINED|X1_quick": {
+    "n": 54,
+    "attempts": 59,
+    "eligible": 1066,
+    "acceptance_rate": 0.055,
+    "capacity_skips": 0,
+    "win_rate": 0.441,
+    "mean_net": 17.846,
+    "median_net": -0.05,
+    "total_net": 1052.91,
+    "per_eligible_opportunity": 0.9877,
+    "bankroll_return_pct": 2105.8,
+    "max_drawdown_pct": 7.1,
+    "profit_factor": 15.12,
+    "avg_win": 43.364,
+    "avg_loss": -2.259,
+    "worst": -5.05,
+    "longest_losing_streak": 6,
+    "costs_usd": 2.95,
+    "failed_tx_rate": 0.085,
+    "top_winner_share": 0.96,
+    "total_without_top1/3/5": [
+     476.38,
+     -34.2,
+     -42.44
+    ],
+    "mean_ci95": [
+     -0.909,
+     44.885
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "AVOID+EFF|X1_quick": {
+    "n": 20,
+    "attempts": 22,
+    "eligible": 1066,
+    "acceptance_rate": 0.021,
+    "capacity_skips": 0,
+    "win_rate": 0.273,
+    "mean_net": -0.462,
+    "median_net": -0.603,
+    "total_net": -10.17,
+    "per_eligible_opportunity": -0.0095,
+    "bankroll_return_pct": -20.3,
+    "max_drawdown_pct": 22.0,
+    "profit_factor": 0.61,
+    "avg_win": 2.631,
+    "avg_loss": -1.622,
+    "worst": -5.05,
+    "longest_losing_streak": 3,
+    "costs_usd": 1.1,
+    "failed_tx_rate": 0.091,
+    "top_winner_share": 0.75,
+    "total_without_top1/3/5": [
+     -14.67,
+     -22.03,
+     -25.29
+    ],
+    "mean_ci95": [
+     -1.45,
+     0.461
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "AVOID+PRES|X1_quick": {
+    "n": 102,
+    "attempts": 118,
+    "eligible": 1066,
+    "acceptance_rate": 0.111,
+    "capacity_skips": 0,
+    "win_rate": 0.347,
+    "mean_net": 1049185.004,
+    "median_net": -0.143,
+    "total_net": 123803830.45,
+    "per_eligible_opportunity": 116138.6777,
+    "bankroll_return_pct": 247607660.9,
+    "max_drawdown_pct": 0.0,
+    "profit_factor": 1056088.12,
+    "avg_win": 3019608.48,
+    "avg_loss": -1.522,
+    "worst": -5.05,
+    "longest_losing_streak": 9,
+    "costs_usd": 5.9,
+    "failed_tx_rate": 0.136,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     48710.37,
+     466.03,
+     -46.5
+    ],
+    "mean_ci95": [
+     4.212,
+     3367496.75
+    ],
+    "label": "PROMISING"
+   },
+   "AVOID+BREADTH|X1_quick": {
+    "n": 201,
+    "attempts": 238,
+    "eligible": 1066,
+    "acceptance_rate": 0.223,
+    "capacity_skips": 3,
+    "win_rate": 0.193,
+    "mean_net": 1477350.314,
+    "median_net": -0.603,
+    "total_net": 351609374.78,
+    "per_eligible_opportunity": 329839.9388,
+    "bankroll_return_pct": 703218749.6,
+    "max_drawdown_pct": 2.6,
+    "profit_factor": 1726727.42,
+    "avg_win": 7643686.487,
+    "avg_loss": -1.061,
+    "worst": -5.05,
+    "longest_losing_streak": 17,
+    "costs_usd": 11.9,
+    "failed_tx_rate": 0.155,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     123803755.86,
+     967.98,
+     -114.63
+    ],
+    "mean_ci95": [
+     4.429,
+     4065190.346
+    ],
+    "label": "PROMISING"
+   },
+   "COMBINED-EFF|X1_quick": {
+    "n": 84,
+    "attempts": 95,
+    "eligible": 1066,
+    "acceptance_rate": 0.089,
+    "capacity_skips": 0,
+    "win_rate": 0.4,
+    "mean_net": 1302696.586,
+    "median_net": -0.05,
+    "total_net": 123756175.66,
+    "per_eligible_opportunity": 116093.9734,
+    "bankroll_return_pct": 247512351.3,
+    "max_drawdown_pct": 0.0,
+    "profit_factor": 1211821.92,
+    "avg_win": 3256744.152,
+    "avg_loss": -1.792,
+    "worst": -5.05,
+    "longest_losing_streak": 8,
+    "costs_usd": 4.75,
+    "failed_tx_rate": 0.116,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     1055.59,
+     -27.02,
+     -37.98
+    ],
+    "mean_ci95": [
+     -0.21,
+     4171532.346
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "COMBINED-PRES|X1_quick": {
+    "n": 14,
+    "attempts": 16,
+    "eligible": 1066,
+    "acceptance_rate": 0.015,
+    "capacity_skips": 0,
+    "win_rate": 0.375,
+    "mean_net": -0.41,
+    "median_net": -0.205,
+    "total_net": -6.55,
+    "per_eligible_opportunity": -0.0061,
+    "bankroll_return_pct": -13.1,
+    "max_drawdown_pct": 19.7,
+    "profit_factor": 0.71,
+    "avg_win": 2.631,
+    "avg_loss": -2.234,
+    "worst": -5.05,
+    "longest_losing_streak": 3,
+    "costs_usd": 0.8,
+    "failed_tx_rate": 0.125,
+    "top_winner_share": 0.75,
+    "total_without_top1/3/5": [
+     -11.06,
+     -18.41,
+     -21.68
+    ],
+    "mean_ci95": [
+     -1.765,
+     0.892
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "COMBINED-BREADTH|X1_quick": {
+    "n": 11,
+    "attempts": 12,
+    "eligible": 1066,
+    "acceptance_rate": 0.011,
+    "capacity_skips": 0,
+    "win_rate": 0.5,
+    "mean_net": 0.344,
+    "median_net": 0.307,
+    "total_net": 4.12,
+    "per_eligible_opportunity": 0.0039,
+    "bankroll_return_pct": 8.2,
+    "max_drawdown_pct": 10.1,
+    "profit_factor": 1.35,
+    "avg_win": 2.631,
+    "avg_loss": -1.944,
+    "worst": -5.05,
+    "longest_losing_streak": 2,
+    "costs_usd": 0.6,
+    "failed_tx_rate": 0.083,
+    "top_winner_share": 0.75,
+    "total_without_top1/3/5": [
+     -0.38,
+     -7.74,
+     -11.0
+    ],
+    "mean_ci95": [
+     -1.158,
+     1.643
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "CONTROL|X2_house_money": {
+    "n": 359,
+    "attempts": 428,
+    "eligible": 1066,
+    "acceptance_rate": 0.402,
+    "capacity_skips": 638,
+    "win_rate": 0.058,
+    "mean_net": 279.749,
+    "median_net": -0.603,
+    "total_net": 119732.76,
+    "per_eligible_opportunity": 112.3197,
+    "bankroll_return_pct": 239465.5,
+    "max_drawdown_pct": 19.0,
+    "profit_factor": 364.82,
+    "avg_win": 4802.475,
+    "avg_loss": -0.817,
+    "worst": -5.05,
+    "longest_losing_streak": 56,
+    "costs_usd": 21.4,
+    "failed_tx_rate": 0.161,
+    "top_winner_share": 0.99,
+    "total_without_top1/3/5": [
+     52070.63,
+     1194.92,
+     -194.31
+    ],
+    "mean_ci95": [
+     3.024,
+     739.564
+    ],
+    "label": "PROMISING"
+   },
+   "AVOID_ONLY|X2_house_money": {
+    "n": 277,
+    "attempts": 319,
+    "eligible": 1066,
+    "acceptance_rate": 0.299,
+    "capacity_skips": 162,
+    "win_rate": 0.088,
+    "mean_net": 506.805,
+    "median_net": -0.603,
+    "total_net": 161670.71,
+    "per_eligible_opportunity": 151.6611,
+    "bankroll_return_pct": 323341.4,
+    "max_drawdown_pct": 9.4,
+    "profit_factor": 596.94,
+    "avg_win": 5783.643,
+    "avg_loss": -0.932,
+    "worst": -5.05,
+    "longest_losing_streak": 37,
+    "costs_usd": 15.95,
+    "failed_tx_rate": 0.132,
+    "top_winner_share": 0.98,
+    "total_without_top1/3/5": [
+     94008.58,
+     3575.64,
+     -138.34
+    ],
+    "mean_ci95": [
+     11.966,
+     1165.065
+    ],
+    "label": "PROMISING"
+   },
+   "MOMENTUM_ONLY|X2_house_money": {
+    "n": 321,
+    "attempts": 393,
+    "eligible": 1066,
+    "acceptance_rate": 0.369,
+    "capacity_skips": 339,
+    "win_rate": 0.074,
+    "mean_net": 305.552,
+    "median_net": -0.603,
+    "total_net": 120081.85,
+    "per_eligible_opportunity": 112.6471,
+    "bankroll_return_pct": 240163.7,
+    "max_drawdown_pct": 12.6,
+    "profit_factor": 372.77,
+    "avg_win": 4151.891,
+    "avg_loss": -0.887,
+    "worst": -5.05,
+    "longest_losing_streak": 41,
+    "costs_usd": 19.65,
+    "failed_tx_rate": 0.183,
+    "top_winner_share": 0.98,
+    "total_without_top1/3/5": [
+     52419.72,
+     1544.01,
+     154.78
+    ],
+    "mean_ci95": [
+     3.585,
+     778.309
+    ],
+    "label": "PROMISING"
+   },
+   "EFF_ONLY|X2_house_money": {
+    "n": 98,
+    "attempts": 115,
+    "eligible": 1066,
+    "acceptance_rate": 0.108,
+    "capacity_skips": 4,
+    "win_rate": 0.052,
+    "mean_net": 27.334,
+    "median_net": -0.603,
+    "total_net": 3143.35,
+    "per_eligible_opportunity": 2.9487,
+    "bankroll_return_pct": 6286.7,
+    "max_drawdown_pct": 26.9,
+    "profit_factor": 42.53,
+    "avg_win": 536.507,
+    "avg_loss": -0.694,
+    "worst": -5.05,
+    "longest_losing_streak": 39,
+    "costs_usd": 5.75,
+    "failed_tx_rate": 0.148,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     -64.6,
+     -72.27,
+     -75.02
+    ],
+    "mean_ci95": [
+     -0.7,
+     93.939
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "PRES_ONLY|X2_house_money": {
+    "n": 223,
+    "attempts": 267,
+    "eligible": 1066,
+    "acceptance_rate": 0.25,
+    "capacity_skips": 52,
+    "win_rate": 0.12,
+    "mean_net": 463951.069,
+    "median_net": -0.603,
+    "total_net": 123874935.38,
+    "per_eligible_opportunity": 116205.3803,
+    "bankroll_return_pct": 247749870.8,
+    "max_drawdown_pct": 10.0,
+    "profit_factor": 486164.1,
+    "avg_win": 3871099.693,
+    "avg_loss": -1.084,
+    "worst": -5.05,
+    "longest_losing_streak": 30,
+    "costs_usd": 13.35,
+    "failed_tx_rate": 0.165,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     119815.36,
+     4485.48,
+     394.32
+    ],
+    "mean_ci95": [
+     16.875,
+     1497327.494
+    ],
+    "label": "PROMISING"
+   },
+   "BREADTH_ONLY|X2_house_money": {
+    "n": 230,
+    "attempts": 273,
+    "eligible": 1066,
+    "acceptance_rate": 0.256,
+    "capacity_skips": 65,
+    "win_rate": 0.136,
+    "mean_net": 871134.164,
+    "median_net": -0.603,
+    "total_net": 237819626.86,
+    "per_eligible_opportunity": 223095.3348,
+    "bankroll_return_pct": 475639253.7,
+    "max_drawdown_pct": 2.7,
+    "profit_factor": 879099.87,
+    "avg_win": 6427564.794,
+    "avg_loss": -1.146,
+    "worst": -5.05,
+    "longest_losing_streak": 32,
+    "costs_usd": 13.65,
+    "failed_tx_rate": 0.158,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     114064506.84,
+     94037.81,
+     3604.86
+    ],
+    "mean_ci95": [
+     332.751,
+     2190657.197
+    ],
+    "label": "PROMISING"
+   },
+   "OPPORTUNITY_ONLY|X2_house_money": {
+    "n": 83,
+    "attempts": 102,
+    "eligible": 1066,
+    "acceptance_rate": 0.096,
+    "capacity_skips": 0,
+    "win_rate": 0.206,
+    "mean_net": 699.181,
+    "median_net": -0.603,
+    "total_net": 71316.49,
+    "per_eligible_opportunity": 66.901,
+    "bankroll_return_pct": 142633.0,
+    "max_drawdown_pct": 2.8,
+    "profit_factor": 540.72,
+    "avg_win": 3402.316,
+    "avg_loss": -1.631,
+    "worst": -5.05,
+    "longest_losing_streak": 12,
+    "costs_usd": 5.1,
+    "failed_tx_rate": 0.186,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     3654.36,
+     -59.62,
+     -77.62
+    ],
+    "mean_ci95": [
+     -0.57,
+     2157.715
+    ],
+    "label": "INCONCLUSIVE"
+   },
+   "COMBINED|X2_house_money": {
+    "n": 48,
+    "attempts": 59,
+    "eligible": 1066,
+    "acceptance_rate": 0.055,
+    "capacity_skips": 0,
+    "win_rate": 0.305,
+    "mean_net": 1209.357,
+    "median_net": -0.3,
+    "total_net": 71352.08,
+    "per_eligible_opportunity": 66.9344,
+    "bankroll_return_pct": 142704.2,
+    "max_drawdown_pct": 1.0,
+    "profit_factor": 799.34,
+    "avg_win": 3968.97,
+    "avg_loss": -2.18,
+    "worst": -5.05,
+    "longest_losing_streak": 7,
+    "costs_usd": 2.95,
+    "failed_tx_rate": 0.186,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     3689.96,
+     -24.03,
+     -42.03
+    ],
+    "mean_ci95": [
+     -0.366,
+     3768.666
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "AVOID+EFF|X2_house_money": {
+    "n": 19,
+    "attempts": 22,
+    "eligible": 1066,
+    "acceptance_rate": 0.021,
+    "capacity_skips": 0,
+    "win_rate": 0.227,
+    "mean_net": 145.176,
+    "median_net": -0.603,
+    "total_net": 3193.87,
+    "per_eligible_opportunity": 2.9961,
+    "bankroll_return_pct": 6387.7,
+    "max_drawdown_pct": 0.4,
+    "profit_factor": 136.05,
+    "avg_win": 643.504,
+    "avg_loss": -1.391,
+    "worst": -5.05,
+    "longest_losing_streak": 7,
+    "costs_usd": 1.1,
+    "failed_tx_rate": 0.136,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     -14.09,
+     -21.75,
+     -23.65
+    ],
+    "mean_ci95": [
+     -1.289,
+     512.459
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "AVOID+PRES|X2_house_money": {
+    "n": 99,
+    "attempts": 116,
+    "eligible": 1066,
+    "acceptance_rate": 0.109,
+    "capacity_skips": 2,
+    "win_rate": 0.267,
+    "mean_net": 1067880.543,
+    "median_net": -0.598,
+    "total_net": 123874143.02,
+    "per_eligible_opportunity": 116204.637,
+    "bankroll_return_pct": 247748286.0,
+    "max_drawdown_pct": 0.0,
+    "profit_factor": 806341.74,
+    "avg_win": 3995945.053,
+    "avg_loss": -1.807,
+    "worst": -5.05,
+    "longest_losing_streak": 13,
+    "costs_usd": 5.8,
+    "failed_tx_rate": 0.147,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     119022.99,
+     3693.11,
+     -20.87
+    ],
+    "mean_ci95": [
+     32.395,
+     3407013.205
+    ],
+    "label": "PROMISING"
+   },
+   "AVOID+BREADTH|X2_house_money": {
+    "n": 183,
+    "attempts": 211,
+    "eligible": 1066,
+    "acceptance_rate": 0.198,
+    "capacity_skips": 30,
+    "win_rate": 0.166,
+    "mean_net": 1127107.39,
+    "median_net": -0.603,
+    "total_net": 237819659.2,
+    "per_eligible_opportunity": 223095.3651,
+    "bankroll_return_pct": 475639318.4,
+    "max_drawdown_pct": 2.7,
+    "profit_factor": 1036837.32,
+    "avg_win": 6794853.959,
+    "avg_loss": -1.303,
+    "worst": -5.05,
+    "longest_losing_streak": 25,
+    "costs_usd": 10.55,
+    "failed_tx_rate": 0.133,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     114064539.18,
+     94070.15,
+     3637.2
+    ],
+    "mean_ci95": [
+     420.574,
+     2932017.099
+    ],
+    "label": "PROMISING"
+   },
+   "COMBINED-EFF|X2_house_money": {
+    "n": 78,
+    "attempts": 95,
+    "eligible": 1066,
+    "acceptance_rate": 0.089,
+    "capacity_skips": 0,
+    "win_rate": 0.284,
+    "mean_net": 1303436.711,
+    "median_net": -0.359,
+    "total_net": 123826487.57,
+    "per_eligible_opportunity": 116159.9321,
+    "bankroll_return_pct": 247652975.1,
+    "max_drawdown_pct": 0.0,
+    "profit_factor": 958275.96,
+    "avg_win": 4586170.992,
+    "avg_loss": -1.9,
+    "worst": -5.05,
+    "longest_losing_streak": 10,
+    "costs_usd": 4.75,
+    "failed_tx_rate": 0.179,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     71367.55,
+     497.46,
+     -30.94
+    ],
+    "mean_ci95": [
+     5.536,
+     4172358.525
+    ],
+    "label": "PROMISING"
+   },
+   "COMBINED-PRES|X2_house_money": {
+    "n": 13,
+    "attempts": 16,
+    "eligible": 1066,
+    "acceptance_rate": 0.015,
+    "capacity_skips": 0,
+    "win_rate": 0.312,
+    "mean_net": 199.843,
+    "median_net": -0.205,
+    "total_net": 3197.49,
+    "per_eligible_opportunity": 2.9995,
+    "bankroll_return_pct": 6395.0,
+    "max_drawdown_pct": 0.4,
+    "profit_factor": 160.62,
+    "avg_win": 643.504,
+    "avg_loss": -1.821,
+    "worst": -5.05,
+    "longest_losing_streak": 7,
+    "costs_usd": 0.8,
+    "failed_tx_rate": 0.188,
+    "top_winner_share": 1.0,
+    "total_without_top1/3/5": [
+     -10.47,
+     -18.13,
+     -20.03
+    ],
+    "mean_ci95": [
+     -1.546,
+     687.623
+    ],
+    "label": "INSUFFICIENT DATA"
+   },
+   "COMBINED-BREADTH|X2_house_money": {
+    "n": 11,
+    "attempts": 12,
+    "eligible": 1066,
+    "acceptance_rate": 0.011,
+    "capacity_skips": 0,
+    "win_rate": 0.333,
+    "mean_net": -0.443,
+    "median_net": -0.418,
+    "total_net": -5.32,
+    "per_eligible_opportunity": -0.005,
+    "bankroll_return_pct": -10.6,
+    "max_drawdown_pct": 16.5,
+    "profit_factor": 0.64,
+    "avg_win": 2.391,
+    "avg_loss": -1.86,
+    "worst": -5.05,
+    "longest_losing_streak": 5,
+    "costs_usd": 0.6,
+    "failed_tx_rate": 0.083,
+    "top_winner_share": 0.93,
+    "total_without_top1/3/5": [
+     -9.77,
+     -14.22,
+     -14.83
+    ],
+    "mean_ci95": [
+     -1.848,
+     0.799
+    ],
+    "label": "INSUFFICIENT DATA"
+   }
+  },
+  "filters": {
+   "AVOID_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 64.3,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "63/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 39.3
+   },
+   "MOMENTUM_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 8.2,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "8/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 12.5
+   },
+   "EFF_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 92.9,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "91/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 92.9
+   },
+   "PRES_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 50.0,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "49/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 30.4
+   },
+   "BREADTH_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 62.2,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "61/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 30.4
+   },
+   "OPPORTUNITY_ONLY": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 75.5,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "74/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 60.7
+   },
+   "COMBINED": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 81.6,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "80/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 66.1
+   },
+   "AVOID+EFF": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 94.9,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "93/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 94.6
+   },
+   "AVOID+PRES": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 72.4,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "71/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 46.4
+   },
+   "AVOID+BREADTH": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 70.4,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "69/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 41.1
+   },
+   "COMBINED-EFF": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 75.5,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "74/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 50.0
+   },
+   "COMBINED-PRES": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 94.9,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "93/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 94.6
+   },
+   "COMBINED-BREADTH": {
+    "bad_seen": 98,
+    "bad_avoided_pct": 98.0,
+    "by_type_avoided": {
+     "CONFIRMED_RUG": "0/0",
+     "COLLAPSE_90": "96/98",
+     "VANISHED": "0/0"
+    },
+    "runners_seen": 56,
+    "runner_miss_pct": 94.6
+   }
+  },
+  "paired": {
+   "H1 COMBINED vs AVOID_ONLY": {
+    "mean_diff_per_opportunity": -116137.5217,
+    "ci95": [
+     -380443.448,
+     0.194
+    ],
+    "n_opportunities": 1066
+   },
+   "Q1 AVOID_ONLY vs CONTROL": {
+    "mean_diff_per_opportunity": 116090.6777,
+    "ci95": [
+     -5.231,
+     380392.4
+    ],
+    "n_opportunities": 1066
+   },
+   "Q2 OPPORTUNITY_ONLY vs CONTROL": {
+    "mean_diff_per_opportunity": -46.8658,
+    "ci95": [
+     -153.075,
+     0.026
+    ],
+    "n_opportunities": 1066
+   },
+   "Q4 COMBINED vs OPPORTUNITY_ONLY": {
+    "mean_diff_per_opportunity": 0.0218,
+    "ci95": [
+     0.005,
+     0.046
+    ],
+    "n_opportunities": 1066
+   },
+   "Q5 COMBINED vs MOMENTUM_ONLY": {
+    "mean_diff_per_opportunity": -116139.8579,
+    "ci95": [
+     -380445.954,
+     -0.517
+    ],
+    "n_opportunities": 1066
+   }
+  }
+ }
+}
