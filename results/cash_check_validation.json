@@ -1,0 +1,132 @@
+{
+ "period": "validation",
+ "label": "SIMULATED / paper only",
+ "note": "The test week",
+ "graded_utc": "2026-12-31T21:32:49Z",
+ "arms": {
+  "CONTROL": {
+   "original_total_usd": 50988.58,
+   "ALL": {
+    "trades": 86,
+    "failed_buys": 119,
+    "win_rate": 0.146,
+    "total_usd": 400.37,
+    "per_trade_usd": 1.953,
+    "range95_per_trade": [
+     -1.098,
+     8.133
+    ],
+    "total_without_best3": -191.81,
+    "verdict": "NO PROOF OF PROFIT"
+   },
+   "TRADABLE": {
+    "trades": 56,
+    "failed_buys": 6,
+    "win_rate": 0.452,
+    "total_usd": -9.3,
+    "per_trade_usd": -0.15,
+    "range95_per_trade": [
+     -1.328,
+     1.529
+    ],
+    "total_without_best3": -58.77,
+    "verdict": "NO PROOF OF PROFIT"
+   },
+   "pools_drained_before_sale": 21,
+   "could_not_check": 513
+  },
+  "AVOID_ONLY": {
+   "original_total_usd": 123803651.0,
+   "ALL": {
+    "trades": 82,
+    "failed_buys": 79,
+    "win_rate": 0.18,
+    "total_usd": 11485.43,
+    "per_trade_usd": 71.338,
+    "range95_per_trade": [
+     -1.039,
+     211.378
+    ],
+    "total_without_best3": -152.71,
+    "verdict": "NO PROOF OF PROFIT"
+   },
+   "TRADABLE": {
+    "trades": 64,
+    "failed_buys": 8,
+    "win_rate": 0.389,
+    "total_usd": 11021.01,
+    "per_trade_usd": 153.07,
+    "range95_per_trade": [
+     -1.41,
+     480.825
+    ],
+    "total_without_best3": -76.82,
+    "verdict": "NO PROOF OF PROFIT"
+   },
+   "pools_drained_before_sale": 24,
+   "could_not_check": 276
+  },
+  "OPPORTUNITY_ONLY": {
+   "original_total_usd": 1029.65,
+   "ALL": {
+    "trades": 70,
+    "failed_buys": 11,
+    "win_rate": 0.284,
+    "total_usd": 372.2,
+    "per_trade_usd": 4.595,
+    "range95_per_trade": [
+     -2.728,
+     20.695
+    ],
+    "total_without_best3": -183.7,
+    "verdict": "NO PROOF OF PROFIT"
+   },
+   "TRADABLE": {
+    "trades": 47,
+    "failed_buys": 3,
+    "win_rate": 0.44,
+    "total_usd": -71.69,
+    "per_trade_usd": -1.434,
+    "range95_per_trade": [
+     -2.378,
+     -0.408
+    ],
+    "total_without_best3": -82.79,
+    "verdict": "NOT ENOUGH TRADES"
+   },
+   "pools_drained_before_sale": 21,
+   "could_not_check": 21
+  },
+  "COMBINED": {
+   "original_total_usd": 1052.91,
+   "ALL": {
+    "trades": 48,
+    "failed_buys": 5,
+    "win_rate": 0.321,
+    "total_usd": 443.37,
+    "per_trade_usd": 8.365,
+    "range95_per_trade": [
+     -2.72,
+     31.359
+    ],
+    "total_without_best3": -112.53,
+    "verdict": "NOT ENOUGH TRADES"
+   },
+   "TRADABLE": {
+    "trades": 39,
+    "failed_buys": 3,
+    "win_rate": 0.381,
+    "total_usd": -68.11,
+    "per_trade_usd": -1.622,
+    "range95_per_trade": [
+     -2.651,
+     -0.472
+    ],
+    "total_without_best3": -79.17,
+    "verdict": "NOT ENOUGH TRADES"
+   },
+   "pools_drained_before_sale": 19,
+   "could_not_check": 6
+  }
+ }
+}
