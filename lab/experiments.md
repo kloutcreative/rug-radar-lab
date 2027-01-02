@@ -102,3 +102,13 @@
 - Live: Champion: $9.64, 10 trades, 0 wins
 - Live: Lab bot: $2.87, 13 trades, 1 wins
 - Live: Safe bot: $16.79, 28 trades, 12 wins
+
+## 2027-01-02 18:19 UTC
+- Coins: 54187 (32512 design / 13546 holdout / 8129 fresh). Rules tried: 4800.
+- Champion v1 on holdout: -1.46/trade over 177.
+- Challenger {'b5': 5, 'ratio': 2, 'liq': 2000} tp5 sl0.7 60m: design +6.11 (n=319), holdout -1.79 (n=181).
+- Checks: holdout n=181 (need 50), luck test low=-4.19 (need >0), double costs -4.45 (need >0), fresh +1.01 n=70 (need >0, n>=15), cooldown ok.
+- No promotion: a new Champion must pass every check above and beat the current one by $0.50/trade.
+- Live: Champion: $9.64, 10 trades, 0 wins
+- Live: Lab bot: $2.87, 13 trades, 1 wins
+- Live: Safe bot: $16.79, 28 trades, 12 wins
